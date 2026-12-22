@@ -2005,12 +2005,13 @@ let clubs = REAL_CLUBS_RAW.concat(EXTRA_IDF_CLUBS_RAW).concat(EXTRA_HDF_CLUBS_RA
     /* Le numéro d'affiliation commence par 0 + n° de département : sert de secours si dep manque. */
     dep: c.dep || String(c.id||'').slice(1,3),
     address:c.address,
-    latitude:c.lat!=null ? c.lat : null, longitude:c.lon!=null ? c.lon : null, geo_approx: c.lat!=null, geo_level: c.lat!=null ? 3 : undefined,
+    latitude:c.lat!=null ? c.lat : null, longitude:c.lon!=null ? c.lon : null, geo_approx: c.lat!=null && !c.exact, geo_level: c.lat==null ? undefined : c.exact ? 0 : 3,
+    pinned: !!c.exact, /* position relevée : celle de la salle principale */
     sigle: c.sigle || '',
     contact_email:c.email, contact_phone:c.phone,
     categories:c.poules || [], gender: ({M:'Masculin', F:'Féminin'})[c.gender] || c.gender || '',
     official_certified:false,
-    wiki: !!c.src,
+    wiki: !!c.src, srcLabel: /paris\.fr\//.test(c.src || '') ? 'Page Ville de Paris' : 'Page Wikipédia',
     official_link: c.src || (c.id ? 'https://annuaire-entreprises.data.gouv.fr/entreprise/' + c.id : null),
     homeGym: homeGym,
     gymsList: c.gyms || [],
@@ -2711,7 +2712,7 @@ function isBeachClub(c){
   return /3x3|3 x 3/i.test(c.name || '') && c.latitude!=null && c.longitude!=null && (!mapDepFilter || c.dep===mapDepFilter);
 }
 function isOrphanClub(c){
-  return (!c.gymsList || !c.gymsList.length) && c.latitude!=null && c.longitude!=null && !(c.geo_level > 3)
+  return (c.pinned || !c.gymsList || !c.gymsList.length) && c.latitude!=null && c.longitude!=null && !(c.geo_level > 3)
     && (!mapDepFilter || c.dep===mapDepFilter);
 }
 function addOrphanClubMarker(c){
@@ -2796,7 +2797,10 @@ async function runGeocodeQueue(){
   extraGymSpots.forEach(s=>{
     registerRef(s.geo_key, 'spot', s, { query:s.geo_query, postcode:s.geo_postcode, dep:s.dep });
   });
+  /* Les clubs qui ont déjà une position (salle vérifiée ou centre de la commune) ne sont pas regéocodés :
+     sinon « 75013 Paris 13e » donnerait un point quelconque, affiché ensuite comme une adresse exacte. */
   clubs.forEach(c=>{
+    if(c.latitude != null) return;
     registerRef(c.geo_key, 'club', c, { query:c.geo_query, postcode:c.geo_postcode, dep:c.dep });
   });
 
@@ -4579,10 +4583,10 @@ function renderClubs(keepPage){
       </div>
       <div class="cat-row" data-club="${esc(c.id)}">${pouleLabels(c.categories).map(cat=> catPillHTML(cat)).join('')}</div>
       ${c.homeGym ? `<div class="practical-row" style="margin-top:12px;">
-        <div class="line"><i data-lucide="building-2" width="13" height="13"></i>Évolue au ${c.homeGym.name}, ${c.homeGym.city}${c.gymsList.length>1 ? ` <span style="color:var(--text-low)">(+${c.gymsList.length-1} autre${c.gymsList.length>2?'s':''} salle${c.gymsList.length>2?'s':''})</span>` : ''}</div>
+        <div class="line"><i data-lucide="building-2" width="13" height="13"></i>Salle : ${esc(c.homeGym.name)}, ${esc(c.homeGym.city)}${c.gymsList.length>1 ? ` <span style="color:var(--text-low)">(+${c.gymsList.length-1} autre${c.gymsList.length>2?'s':''} salle${c.gymsList.length>2?'s':''})</span>` : ''}</div>
       </div>` : ''}
       <div class="club-actions">
-        ${c.contact_email ? `<a class="ghost" href="mailto:${c.contact_email}">Contacter</a>` : c.official_link ? `<a class="ghost" href="${c.official_link}" target="_blank" rel="noopener">${c.wiki ? 'Page Wikipédia' : 'Fiche officielle'}</a>` : ''}
+        ${c.contact_email ? `<a class="ghost" href="mailto:${c.contact_email}">Contacter</a>` : c.official_link ? `<a class="ghost" href="${c.official_link}" target="_blank" rel="noopener">${c.wiki ? c.srcLabel : 'Fiche officielle'}</a>` : ''}
         <button class="primary" data-see-map="${c.id}"><i data-lucide="map-pin" width="14" height="14" style="margin-right:4px;"></i>Voir sur la carte</button>
         ${c.contact_phone ? `<a class="ghost" href="tel:${esc(String(c.contact_phone).replace(/[^0-9+]/g,''))}" style="flex:0 0 auto;padding:10px 13px;" aria-label="Appeler le club"><i data-lucide="phone" width="14" height="14"></i></a>` : ''}
       </div>
@@ -4676,12 +4680,12 @@ function clubSheetHTML(club){
 
       <div class="cs-pane" data-pane="i">
         <div class="cs-h">Infos club</div>
-        ${info('map-pin', 'Placé au centre de ' + esc(club.city||'sa commune'), 'La salle où joue le club reste à confirmer')}
+        ${club.pinned && gyms.length ? info('map-pin', esc(gyms[0].name), esc([gyms[0].address, gyms[0].city].filter(Boolean).join(', ')) + ' · horaires à confirmer auprès du club') : info('map-pin', 'Placé au centre de ' + esc(club.city||'sa commune'), 'La salle où joue le club reste à confirmer')}
         ${club.wiki ? info('file-text', 'Club ajouté à la main (liste non officielle, à vérifier)', 'Dép. ' + esc(club.dep||'—')) : info('file-text', 'Association déclarée (liste non officielle, à vérifier)', 'SIREN ' + esc(String(club.id).replace('club_','')) + ' · Dép. ' + esc(club.dep||'—'))}
         ${club.gender && club.gender!=='Non renseigné' ? info('users', esc(club.gender), club.gender==='Mixte' ? 'Équipes masculines et féminines' : 'Équipes ' + (club.gender==='Féminin' ? 'féminines' : 'masculines')) : ''}
         ${club.contact_email ? info('mail', esc(club.contact_email), 'Écrire au club', 'mailto:' + esc(club.contact_email)) : ''}
         ${phone ? info('phone', esc(club.contact_phone), 'Appeler le club', 'tel:' + esc(phone)) : ''}
-        ${club.official_link ? (club.wiki ? info('external-link', 'Page Wikipédia', 'Source de cette fiche', club.official_link) : info('external-link', 'Fiche officielle', 'Répertoire des associations (INSEE)', club.official_link)) : ''}
+        ${club.official_link ? (club.wiki ? info('external-link', club.srcLabel, 'Source de cette fiche', club.official_link) : info('external-link', 'Fiche officielle', 'Répertoire des associations (INSEE)', club.official_link)) : ''}
         ${clubDetailsHTML(club)}
         ${clubYouthHTML(club)}
         <div class="club-tourn-zone">${clubTournamentsHTML(club)}</div>
@@ -6757,7 +6761,7 @@ function openLegal(kind){
     document.getElementById('legal-title').textContent = 'À propos de BasketSpot';
     t.innerHTML = `<p>BasketSpot aide à trouver un club de basket près de chez soi, et des playgrounds et terrains 3x3 pour jouer librement.</p>
       <p><b>${spots.filter(s=>s.source==='dataes').length} terrains de basket et de 3x3</b> ouverts au public proviennent du Recensement des équipements sportifs du ministère des Sports (Licence Ouverte 2.0). « Accès libre » signifie qu'on peut y jouer sans réservation ; les autres terrains sont ouverts au public à certaines heures.</p>
-      <p><b>${clubs.length} clubs</b> : presque tous viennent du répertoire officiel des associations (SIRENE, INSEE, Licence Ouverte 2.0) : ce sont les associations actives dont le nom contient « basket ». ${clubs.filter(c=>c.wiki).length} clubs absents de ce répertoire ont été ajoutés d'après Wikipédia. Chaque club est placé au centre de sa commune ; la salle où il joue reste à confirmer. Cette liste n'est pas celle de la FFBB : un club peut manquer ou ne plus être actif.</p>
+      <p><b>${clubs.length} clubs</b> : presque tous viennent du répertoire officiel des associations (SIRENE, INSEE, Licence Ouverte 2.0) : ce sont les associations actives dont le nom contient « basket ». ${clubs.filter(c=>c.wiki).length} clubs absents de ce répertoire ont été ajoutés d'après Wikipédia ou le site de la Ville de Paris. Chaque club est placé au centre de sa commune et la salle où il joue reste à confirmer, sauf ${clubs.filter(c=>c.pinned).length} clubs parisiens placés sur leur salle. Cette liste n'est pas celle de la FFBB : un club peut manquer ou ne plus être actif.</p>
       <p>BasketSpot est un projet indépendant, non affilié à la FFBB.</p>
       <p>Contact : ${mail}</p>`;
   }else{
@@ -6765,7 +6769,7 @@ function openLegal(kind){
     t.innerHTML = `<p><b>Éditeur</b> — BasketSpot est édité par un particulier, à titre non professionnel, qui a choisi de ne pas rendre publique son identité, comme le permet l’article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN). Ses éléments d’identification ont été communiqués à l’hébergeur. Directeur de la publication : l’éditeur. Contact : ${mail}.</p>
       <p><b>Hébergeur du site</b> — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — +1 877 448 4820 — github.com.</p>
       <p><b>Propriété intellectuelle</b> — Les noms et logos des clubs appartiennent à leurs clubs respectifs et sont affichés à titre d’identification. Tout club peut en demander le retrait à ${mail}. BasketSpot est un projet indépendant, non affilié à la FFBB.</p>
-      <p><b>Source des données</b> — Terrains : recensement des équipements sportifs (Data ES), ministère des Sports, Licence Ouverte 2.0. Clubs : répertoire SIRENE des associations (API Recherche d'entreprises, DINUM/INSEE, Licence Ouverte 2.0) ; seuls le nom et la commune du siège sont repris, jamais l'adresse. Quelques clubs et les logos : pages Wikipédia des clubs. BasketSpot n’exploite ces données qu’à des fins de mise en relation avec les clubs.</p>
+      <p><b>Source des données</b> — Terrains : recensement des équipements sportifs (Data ES), ministère des Sports, Licence Ouverte 2.0. Clubs : répertoire SIRENE des associations (API Recherche d'entreprises, DINUM/INSEE, Licence Ouverte 2.0) ; seuls le nom et la commune du siège sont repris, jamais l'adresse. Quelques clubs et les logos : pages Wikipédia des clubs. Salles des clubs parisiens : sites de la Ville de Paris (saison 2026-2027) et des clubs, adresses placées avec la Géoplateforme IGN. BasketSpot n’exploite ces données qu’à des fins de mise en relation avec les clubs.</p>
       <p><b>Droit de rectification et de retrait</b> — Tout club ou correspondant peut demander la correction ou la suppression de ses informations en écrivant à ${mail} (lien également présent sur chaque fiche club). Les demandes sont traitées sous 30 jours.</p>
       <p><b>Sans compte</b> — Tes favoris restent uniquement sur ton appareil. Aucun cookie, aucun traceur publicitaire. La fréquentation est mesurée par de simples compteurs anonymes (nombre de visites et d’actions par jour, par exemple « fiche club ouverte » ou « itinéraire demandé »), sans cookie, sans identifiant et sans adresse IP conservée : aucune donnée ne permet de t’identifier.</p>
       <p><b>Avec un compte</b> — Nous enregistrons ton adresse e-mail (pour la connexion, jamais affichée), ton prénom ou pseudo (visible des autres joueurs), et ce que tu publies : check-ins, sessions et inscriptions, messages du chat, terrains proposés, demandes de gestion de club et infos de fiche club. Si tu te connectes avec Google, Google nous transmet ton adresse e-mail et ton prénom (rien d’autre n’est utilisé). Base légale : l’exécution du service que tu demandes en créant un compte (art. 6.1.b du RGPD). Le service est réservé aux personnes d’au moins 15 ans.</p>
@@ -7139,6 +7143,8 @@ function clubPageUrl(c){ return new URL('./?club=' + encodeURIComponent(rawClubI
 (function openClubFromUrl(){
   let id = null; try{ id = new URLSearchParams(location.search).get('club'); }catch(e){}
   if(!id) return;
+  /* Fiches en double fusionnées : les anciens liens ouvrent la fiche conservée. */
+  id = ({ '478493109':'323841411', '989477518':'wp-us-metro', '835094483':'wp-paris-basketball' })[id] || id;
   const club = clubs.find(c=>c.id==='club_'+id); if(!club) return;
   hideLandingScreen();
   let tries = 0;
