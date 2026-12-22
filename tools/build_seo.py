@@ -76,7 +76,7 @@ def terrain_li(r):
             f'{("<br><small>" + E(addr) + "</small>") if addr else ""}<br>{pills}</li>')
 
 def club_li(c):
-    return f'<li><a href="../?club={E(c["id"])}"><b>{E(c["name"])}</b></a><br><small>{E(c["city"])}</small></li>'
+    return f'<li><a href="../?club={E(c["id"])}"><b>{E(c["name"])}</b></a><br><small>{E((c["gyms"][0]["name"] + ", " + c["gyms"][0]["address"] + ", ") if c.get("gyms") else "")}{E(c["city"])}</small></li>'
 
 def dist(a, b):
     return math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(math.radians(a[0])))
