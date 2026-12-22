@@ -48,7 +48,7 @@
 (function(){ try{
   var q = new URLSearchParams(location.search), d = document.documentElement;
   if(q.get('accueil') === '1' || (localStorage.getItem('bs_home_v1') === '1' && q.get('accueil') !== '2')) return;
-  if(q.has('club') || q.has('tournoi') || q.has('tournois') || q.has('jeunes')) d.classList.add('bs-boot-direct');
+  if(q.has('club') || q.has('terrain') || q.has('centre') || q.has('tournoi') || q.has('tournois') || q.has('jeunes')) d.classList.add('bs-boot-direct');
   else d.classList.add('bs-boot-home');
 }catch(e){} })();
 </script>
@@ -6874,7 +6874,7 @@ function titleCaseFr(s){
 function dataesSurface(r){
   /* BasketSpot : sable = terrain 3x3, herbe = playground couvert, bitume = playground classique. */
   if(+r.equip_type_code===2905) return 'sable';
-  if(/couvert|intérieur|découvrable/i.test(r.equip_nature || '')) return 'herbe';
+  if(/(^|\s)couvert|intérieur|découvrable/i.test(r.equip_nature || '')) return 'herbe';
   return 'bitume';
 }
 function dataesToSpot(r){
@@ -6887,7 +6887,7 @@ function dataesToSpot(r){
     address: r.inst_adresse ? titleCaseFr(r.inst_adresse) : 'Adresse non renseignée',
     city: titleCaseFr(r.new_name||''), postcode: r.inst_cp || '', dep: r.inst_cp ? String(r.inst_cp).slice(0,2) : '',
     latitude:+c.lat, longitude:+c.lon,
-    type_surface: dataesSurface(r), sol: r.equip_sol || null, covered: /couvert|intérieur|découvrable/i.test(r.equip_nature || ''),
+    type_surface: dataesSurface(r), sol: r.equip_sol || null, covered: /(^|\s)couvert|intérieur|découvrable/i.test(r.equip_nature || ''),
     has_net:null, has_lighting: String(r.equip_eclair)==='true', is_free: libre,
     access_label: libre ? 'Accès libre' : 'Ouvert au public (horaires)',
     photo_url:null, checkins:[], seedCheckins:[],
@@ -7104,7 +7104,7 @@ if(HOME_V2){
   /* Le logo BasketSpot en haut de la carte ramène à l'accueil. */
   const brand = document.querySelector('.map-topbar .brand');
   if(brand){ brand.style.cursor = 'pointer'; brand.setAttribute('role','button'); brand.setAttribute('aria-label','Retour à l’accueil'); brand.addEventListener('click', showHome); }
-  if(!new URLSearchParams(location.search).get('club')){ hideLandingScreen(); showHome(); }
+  { const q0 = new URLSearchParams(location.search); if(!q0.get('club') && !q0.get('terrain') && !q0.get('centre')){ hideLandingScreen(); showHome(); } }
 }
 
 /* Lien direct vers un club : ?club=0279428 (utilisé par les pages club et le partage). */
@@ -7129,6 +7129,29 @@ function clubPageUrl(c){ return new URL('club/' + clubSlug(c) + '.html', locatio
     }, 1600);
   })();
 })();
+/* Liens directs des pages Google : ?terrain=<numéro Data ES> ouvre la fiche du terrain,
+   ?centre=lat,lon[,zoom] centre la carte sur une ville. */
+(function openSpotFromUrl(){
+  let q = null; try{ q = new URLSearchParams(location.search); }catch(e){}
+  if(!q) return;
+  const t = q.get('terrain'), c = q.get('centre');
+  if(!t && !c) return;
+  hideLandingScreen(); hideHome();
+  if(c){
+    const p = c.split(',').map(Number);
+    if(p.length >= 2 && isFinite(p[0]) && isFinite(p[1])) map.setView([p[0], p[1]], isFinite(p[2]) ? p[2] : 13);
+  }
+  if(t){
+    let tries = 0;
+    (function go(){
+      const sp = spots.find(s=> s.id === 'des_' + t);
+      if(!sp){ if(tries++ < 60) setTimeout(go, 150); return; }
+      map.setView([sp.latitude, sp.longitude], 16);
+      openSheet(sp.id);
+    })();
+  }
+})();
+
 
 
 /* ===================== EN-TÊTE ORDINATEUR ===================== */
