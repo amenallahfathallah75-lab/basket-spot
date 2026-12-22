@@ -2010,7 +2010,8 @@ let clubs = REAL_CLUBS_RAW.concat(EXTRA_IDF_CLUBS_RAW).concat(EXTRA_HDF_CLUBS_RA
     contact_email:c.email, contact_phone:c.phone,
     categories:c.poules || [], gender: ({M:'Masculin', F:'Féminin'})[c.gender] || c.gender || '',
     official_certified:false,
-    official_link: c.id ? 'https://annuaire-entreprises.data.gouv.fr/entreprise/' + c.id : null,
+    wiki: !!c.src,
+    official_link: c.src || (c.id ? 'https://annuaire-entreprises.data.gouv.fr/entreprise/' + c.id : null),
     homeGym: homeGym,
     gymsList: c.gyms || [],
     geo_key: homeGym ? geoKey(homeGym.name, homeGym.city, homeGym.postcode) : ('__club_'+c.id),
@@ -2020,25 +2021,34 @@ let clubs = REAL_CLUBS_RAW.concat(EXTRA_IDF_CLUBS_RAW).concat(EXTRA_HDF_CLUBS_RA
   };
 });
 
-/* Vrais logos de clubs (WebP, 168 px maximum), dans logos/<SIREN du club>.webp.
+/* Vrais logos de clubs (WebP, 168 px maximum), dans logos/<numéro du club>.webp.
    Provenance : pages Wikipédia des clubs, déc. 2026. Ils appartiennent aux clubs ;
    pour en retirer un, supprimer son numéro ici et son fichier dans logos/.
    Utilisés en priorité sur le badge couleur généré automatiquement. */
 const CLUB_LOGOS = {};
 [
-  "300718913","309304426","312213408","314974924","330457052","334041563","334326345","334517679",
-  "342654068","345043079","348737321","349916239","352718571","352749501","379189434","379270572",
-  "379728835","379910359","380007633","380008086","380025205","380223602","381615541","383409430",
-  "384561734","384596268","385089602","388491623","389119843","389599747","392009783","393112362",
-  "393706817","398389015","398520627","399361518","401540976","405042342","408643799","408946911",
-  "409029352","410048847","410224190","412027583","418456729","418530580","419672209","419691092",
-  "420192197","423631647","424515559","428831598","432399574","433661758","434438636","434987145",
-  "437964398","438468845","441917119","442172953","442285276","443071105","447749011","447828708",
-  "449961473","450023361","479904575","480263227","482950805","485053474","485317895","492080825",
-  "497845214","498587526","498591403","499669943","500211149","502708217","504082421","504458050",
-  "505080473","508321346","512789082","514375732","525255576","525346607","528211576","532724390",
-  "533694139","533730909","752735100","753919927","775486285","776345852","803980960","812463842",
-  "829808625","831355839","840606941","841376718","882834062","894178185","896650033","929804656"
+  "300718913","309304426","312213408","313151235","314974924","330457052","334041563","334326345",
+  "334517679","338021827","342654068","345043079","348737321","349916239","352718571","352749501",
+  "379189434","379270572","379728835","379910359","380007633","380008086","380025205","380223602",
+  "381615541","383409430","384561734","384596268","385089602","388491623","389119843","389599747",
+  "392009783","393112362","393706817","398389015","398520627","399361518","401540976","405042342",
+  "408643799","408946911","409029352","410048847","410224190","412027583","418456729","418530580",
+  "419672209","419691092","420192197","423631647","424515559","428831598","432399574","433661758",
+  "434438636","434987145","437964398","438468845","438846248","441917119","442172953","442285276",
+  "443071105","447749011","447828708","449961473","450023361","479904575","480263227","482950805",
+  "485053474","485317895","492080825","497845214","498587526","498591403","499669943","500211149",
+  "502708217","504082421","504458050","505080473","508321346","512789082","514375732","523572691",
+  "525255576","525346607","528211576","532724390","533694139","533730909","752735100","753919927",
+  "775486285","776345852","803980960","812463842","829808625","831355839","839884467","840606941",
+  "841376718","882834062","883753287","894178185","896650033","929804656",
+  "wp-alliance-sport-alsace","wp-alm-evreux","wp-alsace-de-bagnolet","wp-as-aulnoye-aymeries",
+  "wp-asa-sceaux","wp-ashpa-strasbourg","wp-asvel","wp-bcm-gravelines-dunkerque",
+  "wp-capsaaa-paris","wp-championnet-sports","wp-cth-lannion","wp-elan-chalon",
+  "wp-es-prisse-macon","wp-etoile-charleville","wp-golfe-juan-vallauris","wp-jalt-le-mans",
+  "wp-jda-dijon","wp-ldlc-asvel-feminin","wp-le-mans-sarthe-basket","wp-limoges-csp",
+  "wp-nanterre-92","wp-paris-basketball","wp-poitiers-basket-86","wp-puc-paris",
+  "wp-rouen-metropole-basket","wp-saint-charles-charenton","wp-sig-strasbourg","wp-smuc-marseille",
+  "wp-stade-francais","wp-stade-rochelais","wp-toulouse-basketball-club","wp-us-metro"
 ].forEach(id=>{ CLUB_LOGOS[id] = 'logos/'+id+'.webp'; });
 clubs.forEach(c=>{
   const rawId = c.id.replace('club_','');
@@ -4571,7 +4581,7 @@ function renderClubs(keepPage){
         <div class="line"><i data-lucide="building-2" width="13" height="13"></i>Évolue au ${c.homeGym.name}, ${c.homeGym.city}${c.gymsList.length>1 ? ` <span style="color:var(--text-low)">(+${c.gymsList.length-1} autre${c.gymsList.length>2?'s':''} salle${c.gymsList.length>2?'s':''})</span>` : ''}</div>
       </div>` : ''}
       <div class="club-actions">
-        ${c.contact_email ? `<a class="ghost" href="mailto:${c.contact_email}">Contacter</a>` : c.official_link ? `<a class="ghost" href="${c.official_link}" target="_blank" rel="noopener">Fiche officielle</a>` : ''}
+        ${c.contact_email ? `<a class="ghost" href="mailto:${c.contact_email}">Contacter</a>` : c.official_link ? `<a class="ghost" href="${c.official_link}" target="_blank" rel="noopener">${c.wiki ? 'Page Wikipédia' : 'Fiche officielle'}</a>` : ''}
         <button class="primary" data-see-map="${c.id}"><i data-lucide="map-pin" width="14" height="14" style="margin-right:4px;"></i>Voir sur la carte</button>
         ${c.contact_phone ? `<a class="ghost" href="tel:${esc(String(c.contact_phone).replace(/[^0-9+]/g,''))}" style="flex:0 0 auto;padding:10px 13px;" aria-label="Appeler le club"><i data-lucide="phone" width="14" height="14"></i></a>` : ''}
       </div>
@@ -4666,11 +4676,11 @@ function clubSheetHTML(club){
       <div class="cs-pane" data-pane="i">
         <div class="cs-h">Infos club</div>
         ${info('map-pin', 'Placé au centre de ' + esc(club.city||'sa commune'), 'La salle où joue le club reste à confirmer')}
-        ${info('file-text', 'Association déclarée (liste non officielle, à vérifier)', 'SIREN ' + esc(String(club.id).replace('club_','')) + ' · Dép. ' + esc(club.dep||'—'))}
+        ${club.wiki ? info('file-text', 'Club ajouté à la main (liste non officielle, à vérifier)', 'Dép. ' + esc(club.dep||'—')) : info('file-text', 'Association déclarée (liste non officielle, à vérifier)', 'SIREN ' + esc(String(club.id).replace('club_','')) + ' · Dép. ' + esc(club.dep||'—'))}
         ${club.gender && club.gender!=='Non renseigné' ? info('users', esc(club.gender), club.gender==='Mixte' ? 'Équipes masculines et féminines' : 'Équipes ' + (club.gender==='Féminin' ? 'féminines' : 'masculines')) : ''}
         ${club.contact_email ? info('mail', esc(club.contact_email), 'Écrire au club', 'mailto:' + esc(club.contact_email)) : ''}
         ${phone ? info('phone', esc(club.contact_phone), 'Appeler le club', 'tel:' + esc(phone)) : ''}
-        ${club.official_link ? info('external-link', 'Fiche officielle', 'Répertoire des associations (INSEE)', club.official_link) : ''}
+        ${club.official_link ? (club.wiki ? info('external-link', 'Page Wikipédia', 'Source de cette fiche', club.official_link) : info('external-link', 'Fiche officielle', 'Répertoire des associations (INSEE)', club.official_link)) : ''}
         ${clubDetailsHTML(club)}
         ${clubYouthHTML(club)}
         <div class="club-tourn-zone">${clubTournamentsHTML(club)}</div>
@@ -6746,7 +6756,7 @@ function openLegal(kind){
     document.getElementById('legal-title').textContent = 'À propos de BasketSpot';
     t.innerHTML = `<p>BasketSpot aide à trouver un club de basket près de chez soi, et des playgrounds et terrains 3x3 pour jouer librement.</p>
       <p><b>${spots.filter(s=>s.source==='dataes').length} terrains de basket et de 3x3</b> ouverts au public proviennent du Recensement des équipements sportifs du ministère des Sports (Licence Ouverte 2.0). « Accès libre » signifie qu'on peut y jouer sans réservation ; les autres terrains sont ouverts au public à certaines heures.</p>
-      <p><b>${clubs.length} clubs</b> viennent du répertoire officiel des associations (SIRENE, INSEE, Licence Ouverte 2.0) : ce sont les associations actives dont le nom contient « basket ». Chaque club est placé au centre de sa commune ; la salle où il joue reste à confirmer. Cette liste n'est pas celle de la FFBB : un club peut manquer ou ne plus être actif.</p>
+      <p><b>${clubs.length} clubs</b> : presque tous viennent du répertoire officiel des associations (SIRENE, INSEE, Licence Ouverte 2.0) : ce sont les associations actives dont le nom contient « basket ». ${clubs.filter(c=>c.wiki).length} clubs absents de ce répertoire ont été ajoutés d'après Wikipédia. Chaque club est placé au centre de sa commune ; la salle où il joue reste à confirmer. Cette liste n'est pas celle de la FFBB : un club peut manquer ou ne plus être actif.</p>
       <p>BasketSpot est un projet indépendant, non affilié à la FFBB.</p>
       <p>Contact : ${mail}</p>`;
   }else{
@@ -6754,7 +6764,7 @@ function openLegal(kind){
     t.innerHTML = `<p><b>Éditeur</b> — BasketSpot est édité par un particulier, à titre non professionnel, qui a choisi de ne pas rendre publique son identité, comme le permet l’article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN). Ses éléments d’identification ont été communiqués à l’hébergeur. Directeur de la publication : l’éditeur. Contact : ${mail}.</p>
       <p><b>Hébergeur du site</b> — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — +1 877 448 4820 — github.com.</p>
       <p><b>Propriété intellectuelle</b> — Les noms et logos des clubs appartiennent à leurs clubs respectifs et sont affichés à titre d’identification. Tout club peut en demander le retrait à ${mail}. BasketSpot est un projet indépendant, non affilié à la FFBB.</p>
-      <p><b>Source des données</b> — Terrains : recensement des équipements sportifs (Data ES), ministère des Sports, Licence Ouverte 2.0. Clubs : répertoire SIRENE des associations (API Recherche d'entreprises, DINUM/INSEE, Licence Ouverte 2.0) ; seuls le nom et la commune du siège sont repris, jamais l'adresse. BasketSpot n’exploite ces données qu’à des fins de mise en relation avec les clubs.</p>
+      <p><b>Source des données</b> — Terrains : recensement des équipements sportifs (Data ES), ministère des Sports, Licence Ouverte 2.0. Clubs : répertoire SIRENE des associations (API Recherche d'entreprises, DINUM/INSEE, Licence Ouverte 2.0) ; seuls le nom et la commune du siège sont repris, jamais l'adresse. Quelques clubs et les logos : pages Wikipédia des clubs. BasketSpot n’exploite ces données qu’à des fins de mise en relation avec les clubs.</p>
       <p><b>Droit de rectification et de retrait</b> — Tout club ou correspondant peut demander la correction ou la suppression de ses informations en écrivant à ${mail} (lien également présent sur chaque fiche club). Les demandes sont traitées sous 30 jours.</p>
       <p><b>Sans compte</b> — Tes favoris restent uniquement sur ton appareil. Aucun cookie, aucun traceur publicitaire. La fréquentation est mesurée par de simples compteurs anonymes (nombre de visites et d’actions par jour, par exemple « fiche club ouverte » ou « itinéraire demandé »), sans cookie, sans identifiant et sans adresse IP conservée : aucune donnée ne permet de t’identifier.</p>
       <p><b>Avec un compte</b> — Nous enregistrons ton adresse e-mail (pour la connexion, jamais affichée), ton prénom ou pseudo (visible des autres joueurs), et ce que tu publies : check-ins, sessions et inscriptions, messages du chat, terrains proposés, demandes de gestion de club et infos de fiche club. Si tu te connectes avec Google, Google nous transmet ton adresse e-mail et ton prénom (rien d’autre n’est utilisé). Base légale : l’exécution du service que tu demandes en créant un compte (art. 6.1.b du RGPD). Le service est réservé aux personnes d’au moins 15 ans.</p>
