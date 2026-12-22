@@ -53,20 +53,27 @@ details{background:#fff;border:1px solid #e6dccb;border-radius:14px;padding:12px
 <details><summary>D'où viennent les informations actuelles&nbsp;?</summary><p>Du répertoire officiel des associations (SIRENE, données ouvertes) : seuls le nom et la commune du club sont repris. Si une information est fausse ou si votre club manque, écrivez-nous. Si une information est fausse, vous pouvez la corriger en gérant la fiche, ou nous l'écrire.</p></details>
 <details><summary>Nos coordonnées seront-elles publiques&nbsp;?</summary><p>Seules celles que vous saisissez dans la fiche sont affichées. Préférez l'adresse email du club à une adresse personnelle.</p></details>
 
-<p style="margin-top:24px"><a href="./">← Retour à BasketSpot</a> · <a href="clubs/">Tous les clubs</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="cgu.html">Conditions d'utilisation</a></p>
+<p style="margin-top:24px"><a href="./">← Retour à BasketSpot</a> · <a href="basket/">Clubs et terrains par département</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="cgu.html">Conditions d'utilisation</a></p>
 </main>
 <script>
 (function(){
   var data=null,q=document.getElementById('q'),res=document.getElementById('res');
   function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
-  function load(){ if(data) return Promise.resolve(data); return fetch('clubs/liste.json').then(function(r){return r.json()}).then(function(d){data=d;return d}); }
-  q.addEventListener('focus',load);
+  /* Même liste que la carte (data/clubs.js), chargée seulement quand on commence à chercher. */
+  function load(){ return data || (data=new Promise(function(ok,ko){
+    var s=document.createElement('script'); s.src='data/clubs.js';
+    s.onload=function(){ok((window.BS_CLUBS||[]).map(function(c){return [c.id,c.name,c.city,(c.sigle||'')+' '+(c.postcode||'')]}))};
+    s.onerror=function(){data=null;s.remove();ko()};
+    document.head.appendChild(s);
+  })); }
+  q.addEventListener('focus',function(){load().catch(function(){})});
   q.addEventListener('input',function(){
     var v=n(q.value).trim(); if(v.length<2){res.innerHTML='';return;}
     load().then(function(d){
-      var t=v.split(/\s+/), out=d.filter(function(c){var h=n(c[1]+' '+c[2]);return t.every(function(w){return h.indexOf(w)>=0});}).slice(0,12);
+      if(n(q.value).trim()!==v) return;
+      var t=v.split(/\s+/), out=d.filter(function(c){var h=n(c[1]+' '+c[2]+' '+c[3]);return t.every(function(w){return h.indexOf(w)>=0});}).slice(0,12);
       res.innerHTML=out.length?out.map(function(c){return '<a href="./?club='+encodeURIComponent(c[0])+'&gerer=1">'+c[1].replace(/</g,'&lt;')+'<br><small>'+c[2].replace(/</g,'&lt;')+'</small></a>'}).join(''):'<p style="color:#6b6c65">Aucun club trouvé.</p>';
-    });
+    }).catch(function(){res.innerHTML='<p style="color:#6b6c65">La liste des clubs n\'a pas pu se charger. Vérifiez votre connexion et réessayez.</p>';});
   });
 })();
 </script>
