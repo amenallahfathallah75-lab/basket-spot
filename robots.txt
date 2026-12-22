@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://basketspot.fr/sitemap.xml
