@@ -1209,7 +1209,7 @@
         <div class="landing-emoji">🗺️</div>
         <div class="landing-label">Afficher la carte</div>
       </button>
-      <a href="clubs/" style="display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--text-mid);">Annuaire des clubs par département</a>
+      <a href="basket/" style="display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--text-mid);">Annuaire des clubs par département</a>
     </div>
   </div>
 
@@ -7134,8 +7134,7 @@ if(HOME_V2){
 }
 
 /* Lien direct vers un club : ?club=0279428 (utilisé par les pages club et le partage). */
-function clubSlug(c){ return (norm(c.name).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70) || 'club') + '-' + rawClubId(c); }
-function clubPageUrl(c){ return new URL('club/' + clubSlug(c) + '.html', location.href.split('?')[0].replace(/[^/]*$/,'')).href; }
+function clubPageUrl(c){ return new URL('./?club=' + encodeURIComponent(rawClubId(c)), location.href.split('?')[0].replace(/[^/]*$/,'')).href; }
 (function openClubFromUrl(){
   let id = null; try{ id = new URLSearchParams(location.search).get('club'); }catch(e){}
   if(!id) return;
