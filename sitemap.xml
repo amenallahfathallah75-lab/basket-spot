@@ -178,6 +178,7 @@
 <url><loc>https://basketspot.fr/basket/saint-brieuc-22.html</loc></url>
 <url><loc>https://basketspot.fr/basket/trebedan-22.html</loc></url>
 <url><loc>https://basketspot.fr/basket/bonnat-23.html</loc></url>
+<url><loc>https://basketspot.fr/basket/gueret-23.html</loc></url>
 <url><loc>https://basketspot.fr/basket/la-souterraine-23.html</loc></url>
 <url><loc>https://basketspot.fr/basket/saint-vaury-23.html</loc></url>
 <url><loc>https://basketspot.fr/basket/bergerac-24.html</loc></url>
@@ -301,6 +302,7 @@
 <url><loc>https://basketspot.fr/basket/cenon-33.html</loc></url>
 <url><loc>https://basketspot.fr/basket/eysines-33.html</loc></url>
 <url><loc>https://basketspot.fr/basket/gauriac-33.html</loc></url>
+<url><loc>https://basketspot.fr/basket/gradignan-33.html</loc></url>
 <url><loc>https://basketspot.fr/basket/izon-33.html</loc></url>
 <url><loc>https://basketspot.fr/basket/la-brede-33.html</loc></url>
 <url><loc>https://basketspot.fr/basket/langon-33.html</loc></url>
@@ -354,7 +356,9 @@
 <url><loc>https://basketspot.fr/basket/le-blanc-36.html</loc></url>
 <url><loc>https://basketspot.fr/basket/buzancais-36.html</loc></url>
 <url><loc>https://basketspot.fr/basket/chateauroux-36.html</loc></url>
+<url><loc>https://basketspot.fr/basket/la-chatre-36.html</loc></url>
 <url><loc>https://basketspot.fr/basket/coings-36.html</loc></url>
+<url><loc>https://basketspot.fr/basket/etrechet-36.html</loc></url>
 <url><loc>https://basketspot.fr/basket/issoudun-36.html</loc></url>
 <url><loc>https://basketspot.fr/basket/le-poinconnet-36.html</loc></url>
 <url><loc>https://basketspot.fr/basket/saint-maur-36.html</loc></url>
@@ -687,6 +691,7 @@
 <url><loc>https://basketspot.fr/basket/cosne-cours-sur-loire-58.html</loc></url>
 <url><loc>https://basketspot.fr/basket/fourchambault-58.html</loc></url>
 <url><loc>https://basketspot.fr/basket/pougues-les-eaux-58.html</loc></url>
+<url><loc>https://basketspot.fr/basket/saint-amand-en-puisaye-58.html</loc></url>
 <url><loc>https://basketspot.fr/basket/varennes-vauzelles-58.html</loc></url>
 <url><loc>https://basketspot.fr/basket/villeneuve-d-ascq-59.html</loc></url>
 <url><loc>https://basketspot.fr/basket/annullin-59.html</loc></url>
@@ -1457,13 +1462,11 @@
 <url><loc>https://basketspot.fr/basket/les-garennes-sur-loire-49.html</loc></url>
 <url><loc>https://basketspot.fr/basket/morannes-sur-sarthe-daumeray-49.html</loc></url>
 <url><loc>https://basketspot.fr/basket/saint-dizier-52.html</loc></url>
-<url><loc>https://basketspot.fr/basket/argentre-53.html</loc></url>
 <url><loc>https://basketspot.fr/basket/saint-max-54.html</loc></url>
 <url><loc>https://basketspot.fr/basket/languidic-56.html</loc></url>
 <url><loc>https://basketspot.fr/basket/lorient-56.html</loc></url>
 <url><loc>https://basketspot.fr/basket/rieux-56.html</loc></url>
 <url><loc>https://basketspot.fr/basket/hayange-57.html</loc></url>
-<url><loc>https://basketspot.fr/basket/longeville-les-saint-avold-57.html</loc></url>
 <url><loc>https://basketspot.fr/basket/sarreguemines-57.html</loc></url>
 <url><loc>https://basketspot.fr/basket/la-charite-sur-loire-58.html</loc></url>
 <url><loc>https://basketspot.fr/basket/marzy-58.html</loc></url>
@@ -1476,7 +1479,6 @@
 <url><loc>https://basketspot.fr/basket/wasquehal-59.html</loc></url>
 <url><loc>https://basketspot.fr/basket/compiegne-60.html</loc></url>
 <url><loc>https://basketspot.fr/basket/liancourt-60.html</loc></url>
-<url><loc>https://basketspot.fr/basket/saint-just-en-chaussee-60.html</loc></url>
 <url><loc>https://basketspot.fr/basket/saint-georges-des-groseillers-61.html</loc></url>
 <url><loc>https://basketspot.fr/basket/andres-62.html</loc></url>
 <url><loc>https://basketspot.fr/basket/audruicq-62.html</loc></url>
@@ -1490,7 +1492,6 @@
 <url><loc>https://basketspot.fr/basket/arles-sur-tech-66.html</loc></url>
 <url><loc>https://basketspot.fr/basket/rivesaltes-66.html</loc></url>
 <url><loc>https://basketspot.fr/basket/dinsheim-sur-bruche-67.html</loc></url>
-<url><loc>https://basketspot.fr/basket/hnheim-67.html</loc></url>
 <url><loc>https://basketspot.fr/basket/schiltigheim-67.html</loc></url>
 <url><loc>https://basketspot.fr/basket/vendenheim-67.html</loc></url>
 <url><loc>https://basketspot.fr/basket/riedisheim-68.html</loc></url>
@@ -1538,7 +1539,6 @@
 <url><loc>https://basketspot.fr/basket/bellac-87.html</loc></url>
 <url><loc>https://basketspot.fr/basket/couzeix-87.html</loc></url>
 <url><loc>https://basketspot.fr/basket/saint-yrieix-la-perche-87.html</loc></url>
-<url><loc>https://basketspot.fr/basket/charmes-88.html</loc></url>
 <url><loc>https://basketspot.fr/basket/gironcourt-sur-vraine-88.html</loc></url>
 <url><loc>https://basketspot.fr/basket/juvisy-sur-orge-91.html</loc></url>
 <url><loc>https://basketspot.fr/basket/le-merevillois-91.html</loc></url>
