@@ -1,5 +1,5 @@
 /* BasketSpot — service worker : appli disponible hors ligne après la 1re visite. */
-const VERSION = 'bs-2026-12-23d';
+const VERSION = 'bs-2026-12-23e';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/markercluster/leaflet.markercluster.js',
   'vendor/markercluster/MarkerCluster.css', 'vendor/markercluster/MarkerCluster.Default.css',
@@ -17,10 +17,15 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Météo et géocodage : toujours en direct (pas de cache).
   if (/open-meteo|geopf|equipements\.sports\.gouv\.fr|supabase\.co/.test(url.hostname)) return;
-  // Page : réseau d'abord (pour recevoir les mises à jour), cache en secours.
   if (req.mode === 'navigate') {
-    // Pages club/département statiques : réseau direct, pas de mise en cache de l'appli.
-    if (/\/(clubs?|design)\//.test(url.pathname)) return;
+    // Seul l'accueil est l'appli : les autres pages (villes, CGU, espace clubs…) ne doivent jamais prendre sa place en cache.
+    const home = new URL('./', self.location).pathname;
+    if (url.origin !== self.location.origin || (url.pathname !== home && url.pathname !== home + 'index.html')) {
+      // Autre page : réseau direct ; sans réseau, retour à l'accueil de l'appli.
+      e.respondWith(fetch(req).catch(() => Response.redirect(new URL('./', self.location).href)));
+      return;
+    }
+    // Appli : réseau d'abord (pour recevoir les mises à jour), cache en secours.
     e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); } return r; })
       .catch(() => caches.match('index.html')));
     return;
