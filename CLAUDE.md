@@ -24,4 +24,4 @@ Site statique (GitHub Pages, branche `main` = en ligne sur basketspot.fr) + base
 - Données publiques réutilisables seulement ; pas le serveur de la FFBB ni une liste « reproduction interdite ». Dire ce qui n'est pas vérifié.
 - Logo et couleurs inchangés (rouge #D2432F, ballon blanc à traits foncés).
 - Une modification passe par une PR ; fusionner = mettre en ligne, seulement avec l'accord du propriétaire.
-- Vérifier avec un seul test ciblé dans Chromium (`python3 -m http.server`), au format téléphone.
+- Vérifier dans Chromium (`python3 -m http.server`), au format téléphone.
