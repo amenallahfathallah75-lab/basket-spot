@@ -3,15 +3,46 @@ Usage :
   python3 tools/clubs.py cherche cholet      clubs dont le nom, la ville, le sigle ou l'id contient le texte (20 max)
   python3 tools/clubs.py fiche 441621885     fiche complète d'un club
   python3 tools/clubs.py bilan [dep]         nombre de clubs, placés sur leur gymnase ou au centre de la commune
+  python3 tools/clubs.py contacts f.csv      reporte dans clubs.js les colonnes email, phone, site, insta d'un CSV (id ; …)
   python3 tools/clubs.py controle            identifiants en double, champs vides, positions impossibles
   python3 tools/clubs.py prepare             contrôle, puis pages Google refaites et VERSION de sw.js augmentée
 """
-import datetime, json, os, re, sys
+import csv, datetime, json, os, re, sys
 
 sys.dont_write_bytecode = True
 import build_seo as seo
 
 ROOT = seo.ROOT
+
+
+# Contacts publics du club (facultatifs) et leur forme attendue.
+CONTACTS = {
+    'email': r'[^\s@<>"\']+@[^\s@<>"\']+\.[a-z]{2,}',
+    'phone': r'0\d( \d\d){4}',
+    'site': r'https?://[^\s<>"\']+',
+    'insta': r'https://www\.instagram\.com/[\w.]+/',
+}
+
+
+def contacts(clubs, chemin):
+    """Colonnes vides ignorées ; site écarté si la colonne « site_ok » dit qu'il n'a pas été ouvert."""
+    par_id, touches = {c['id']: c for c in clubs}, 0
+    with open(chemin, encoding='utf-8-sig', newline='') as f:
+        for ligne in csv.DictReader(f, delimiter=';'):
+            club = par_id.get(ligne['id'])
+            if not club:
+                sys.exit(f"id inconnu : {ligne['id']}")
+            nouveaux = {k: ligne[k].strip() for k in CONTACTS if ligne.get(k, '').strip()}
+            if ligne.get('site_ok') not in (None, 'oui', 'réseau'):
+                nouveaux.pop('site', None)
+            club.update(nouveaux)
+            touches += bool(nouveaux)
+    chemin = os.path.join(ROOT, 'data/clubs.js')
+    source = open(chemin, encoding='utf-8').read()
+    debut = source.index('window.BS_CLUBS=')
+    donnees = json.dumps(clubs, ensure_ascii=False, separators=(',', ':'))
+    open(chemin, 'w', encoding='utf-8').write(source[:debut] + 'window.BS_CLUBS=' + donnees + ';\n')
+    return touches
 
 
 def texte(s):
@@ -31,6 +62,9 @@ def controle(clubs):
             erreurs.append(f"{c['id']} : position impossible")
         if c.get('exact') and not c.get('gyms'):
             erreurs.append(f"{c['id']} : « exact » sans gymnase")
+        for champ, forme in CONTACTS.items():
+            if champ in c and not re.fullmatch(forme, c[champ]):
+                erreurs.append(f"{c['id']} : {champ} mal écrit ({c[champ]})")
     return erreurs
 
 
@@ -65,7 +99,10 @@ def main(args):
     elif commande == 'bilan':
         choix = [c for c in clubs if not reste or c['dep'] == reste.upper()]
         places = sum(1 for c in choix if c.get('exact'))
-        print(len(choix), 'clubs,', places, 'sur leur gymnase,', len(choix) - places, 'au centre de la commune')
+        print(len(choix), 'clubs,', places, 'sur leur gymnase,', len(choix) - places, 'au centre de la commune ;',
+              sum(1 for c in choix if any(k in c for k in CONTACTS)), 'avec un contact')
+    elif commande == 'contacts' and reste:
+        print(contacts(clubs, reste), 'clubs avec un contact reporté')
     elif commande in ('controle', 'prepare'):
         erreurs = controle(clubs)
         print('\n'.join(erreurs[:30]) or 'Contrôle : rien à signaler')

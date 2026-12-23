@@ -749,6 +749,7 @@
   .cs-h{ font-size:12px; font-weight:700; color:var(--text-low); text-transform:uppercase; letter-spacing:.06em; margin:2px 0 8px; }
   .cs-row{ display:flex; align-items:center; gap:10px; width:100%; box-sizing:border-box; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 11px; margin-bottom:8px; text-decoration:none; color:inherit; font:inherit; text-align:left; cursor:default; }
   a.cs-row, button.cs-row{ cursor:pointer; }
+  .cs-note{ font-size:11.5px; color:var(--text-mid); margin:-2px 2px 10px; }
   .cs-ic{ color:var(--accent-2,#1E5E57); flex:none; }
   .cs-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
   .cs-txt b{ font-size:13.5px; overflow-wrap:anywhere; } .cs-txt b em{ font-style:normal; font-weight:600; color:var(--text-low); font-size:11.5px; }
@@ -2008,7 +2009,7 @@ let clubs = REAL_CLUBS_RAW.concat(EXTRA_IDF_CLUBS_RAW).concat(EXTRA_HDF_CLUBS_RA
     latitude:c.lat!=null ? c.lat : null, longitude:c.lon!=null ? c.lon : null, geo_approx: c.lat!=null && !c.exact, geo_level: c.lat==null ? undefined : c.exact ? 0 : 3,
     pinned: !!c.exact, /* position relevée : celle de la salle principale */
     sigle: c.sigle || '',
-    contact_email:c.email, contact_phone:c.phone,
+    contact_email:c.email, contact_phone:c.phone, contact_site:c.site, contact_insta:c.insta,
     categories:c.poules || [], gender: ({M:'Masculin', F:'Féminin'})[c.gender] || c.gender || '',
     official_certified:false,
     wiki: !!c.src, srcLabel: /wikipedia\.org\//.test(c.src || '') ? 'Page Wikipédia' : /\/\/www\.paris\.fr\//.test(c.src || '') ? 'Page Ville de Paris' : /basketyvelines|basket-essonne|hautsdeseinebasketball|basket9[345]\.com|basket77\.fr|basketain\.com|basket2607\.com|comite74\.com|cd03basket\.net|loirebasketball\.org|iserebasketball\.org|savoiebasketball\.com|comitebasket1052\.fr|comitebasket21\.com|comite-basket-27\.fr|basket29\.com|basketcd31\.com|indreetloirebasketball\.org|comitebasket47\.fr|maineetloirebasketball\.org|morbihanbasketball\.org|basket68\.com|cdbasket71\.com|basketsarthe\.org|basket85\.fr|comitebasket36\.kalisport\.com|basketloiret\.com|nievrebasketball\.fr|basketcreuse\.fr/.test(c.src || '') ? 'Page du comité de basket' : 'Site du club ou de la ville',
@@ -4586,7 +4587,7 @@ function renderClubs(keepPage){
         <div class="line"><i data-lucide="building-2" width="13" height="13"></i>Salle : ${esc(c.homeGym.name)}, ${esc(c.homeGym.city)}${c.gymsList.length>1 ? ` <span style="color:var(--text-low)">(+${c.gymsList.length-1} autre${c.gymsList.length>2?'s':''} salle${c.gymsList.length>2?'s':''})</span>` : ''}</div>
       </div>` : ''}
       <div class="club-actions">
-        ${c.contact_email ? `<a class="ghost" href="mailto:${c.contact_email}">Contacter</a>` : c.official_link ? `<a class="ghost" href="${c.official_link}" target="_blank" rel="noopener">${c.wiki ? c.srcLabel : 'Fiche officielle'}</a>` : ''}
+        ${c.contact_email ? `<a class="ghost" href="mailto:${esc(c.contact_email)}">Contacter</a>` : safeUrl(c.contact_site) ? `<a class="ghost" href="${esc(safeUrl(c.contact_site))}" target="_blank" rel="noopener">${siteLabel(c.contact_site)}</a>` : c.official_link ? `<a class="ghost" href="${c.official_link}" target="_blank" rel="noopener">${c.wiki ? c.srcLabel : 'Fiche officielle'}</a>` : ''}
         <button class="primary" data-see-map="${c.id}"><i data-lucide="map-pin" width="14" height="14" style="margin-right:4px;"></i>Voir sur la carte</button>
         ${c.contact_phone ? `<a class="ghost" href="tel:${esc(String(c.contact_phone).replace(/[^0-9+]/g,''))}" style="flex:0 0 auto;padding:10px 13px;" aria-label="Appeler le club"><i data-lucide="phone" width="14" height="14"></i></a>` : ''}
       </div>
@@ -4622,6 +4623,8 @@ function renderClubs(keepPage){
   });
 }
 
+/* Adresse web d'un club : son site, ou sa page Facebook / Instagram / HelloAsso quand il n'a que cela. */
+function siteLabel(u){ return /(^|\.)facebook\.com\//i.test(u) ? 'Page Facebook' : /(^|\.)instagram\.com\//i.test(u) ? 'Instagram' : /(^|\.)helloasso\.com\//i.test(u) ? 'Page HelloAsso' : 'Site du club'; }
 /* Fiche club affichée en tiroir (bottom sheet) par-dessus la carte,
    sans changer de vue — même mécanisme que sheetSpotHTML/openSheet. */
 function clubSheetHTML(club){
@@ -4629,9 +4632,10 @@ function clubSheetHTML(club){
   const gyms = dedupeGyms(club.gymsList);
   const isFav = favorites.has(club.id);
   const phone = club.contact_phone ? String(club.contact_phone).replace(/[^0-9+]/g,'') : '';
+  const site = safeUrl(club.contact_site), insta = safeUrl(club.contact_insta);
   const acc = typeof CLUB_ACCENT[club.id] === 'string' ? CLUB_ACCENT[club.id] : '#1F3D63';
   const act = (id, icon, label, href)=> href
-    ? `<a class="cs-act" href="${href}" ${id ? `id="${id}"` : ''}><i data-lucide="${icon}" width="19" height="19"></i><span>${label}</span></a>`
+    ? `<a class="cs-act" href="${href}" ${id ? `id="${id}"` : ''}${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><i data-lucide="${icon}" width="19" height="19"></i><span>${label}</span></a>`
     : `<button class="cs-act" type="button" id="${id}"><i data-lucide="${icon}" width="19" height="19"></i><span>${label}</span></button>`;
   const info = (icon, a, b, href)=> `<${href ? `a href="${href}" target="${href.startsWith('http') ? '_blank' : '_self'}" rel="noopener"` : 'div'} class="cs-row"><i data-lucide="${icon}" width="18" height="18" class="cs-ic"></i><div class="cs-txt"><b>${a}</b><span>${b}</span></div></${href ? 'a' : 'div'}>`;
   return `
@@ -4653,6 +4657,7 @@ function clubSheetHTML(club){
         ${act('btn-club-itinerary', 'navigation', 'Itinéraire')}
         ${phone ? act('', 'phone', 'Appeler', 'tel:' + esc(phone)) : ''}
         ${club.contact_email ? act('', 'mail', 'Écrire', 'mailto:' + esc(club.contact_email)) : ''}
+        ${site ? act('', 'globe', 'Site', esc(site)) : ''}
         ${act('btn-club-share', 'share-2', 'Partager')}
       </div>
 
@@ -4685,6 +4690,9 @@ function clubSheetHTML(club){
         ${club.gender && club.gender!=='Non renseigné' ? info('users', esc(club.gender), club.gender==='Mixte' ? 'Équipes masculines et féminines' : 'Équipes ' + (club.gender==='Féminin' ? 'féminines' : 'masculines')) : ''}
         ${club.contact_email ? info('mail', esc(club.contact_email), 'Écrire au club', 'mailto:' + esc(club.contact_email)) : ''}
         ${phone ? info('phone', esc(club.contact_phone), 'Appeler le club', 'tel:' + esc(phone)) : ''}
+        ${site ? info('globe', siteLabel(site), esc(site.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')), esc(site)) : ''}
+        ${insta ? info('instagram', 'Instagram', '@' + esc(insta.replace(/^.*instagram\.com\//,'').replace(/[\/?#].*$/,'')), esc(insta)) : ''}
+        ${club.contact_email || phone || site || insta ? `<div class="cs-note">Contact public relevé en décembre 2026. Il a pu changer.</div>` : ''}
         ${club.official_link ? (club.wiki ? info('external-link', club.srcLabel, 'Source de cette fiche', club.official_link) : info('external-link', 'Fiche officielle', 'Répertoire des associations (INSEE)', club.official_link)) : ''}
         ${clubDetailsHTML(club)}
         ${clubYouthHTML(club)}
@@ -6769,7 +6777,7 @@ function openLegal(kind){
     t.innerHTML = `<p><b>Éditeur</b> — BasketSpot est édité par un particulier, à titre non professionnel, qui a choisi de ne pas rendre publique son identité, comme le permet l’article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN). Ses éléments d’identification ont été communiqués à l’hébergeur. Directeur de la publication : l’éditeur. Contact : ${mail}.</p>
       <p><b>Hébergeur du site</b> — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — +1 877 448 4820 — github.com.</p>
       <p><b>Propriété intellectuelle</b> — Les noms et logos des clubs appartiennent à leurs clubs respectifs et sont affichés à titre d’identification. Tout club peut en demander le retrait à ${mail}. BasketSpot est un projet indépendant, non affilié à la FFBB.</p>
-      <p><b>Source des données</b> — Terrains : recensement des équipements sportifs (Data ES), ministère des Sports, Licence Ouverte 2.0. Clubs : répertoire SIRENE des associations (API Recherche d'entreprises, DINUM/INSEE, Licence Ouverte 2.0) ; seuls le nom et la commune du siège sont repris, jamais l'adresse. Quelques clubs et les logos : pages Wikipédia des clubs. Salles des clubs : sites de la Ville de Paris (saison 2026-2027), des comités de basket, de l'Office des sports de Lyon, des villes et des clubs ; adresses placées avec Data ES et la Géoplateforme IGN. BasketSpot n’exploite ces données qu’à des fins de mise en relation avec les clubs.</p>
+      <p><b>Source des données</b> — Terrains : recensement des équipements sportifs (Data ES), ministère des Sports, Licence Ouverte 2.0. Clubs : répertoire SIRENE des associations (API Recherche d'entreprises, DINUM/INSEE, Licence Ouverte 2.0) ; seuls le nom et la commune du siège sont repris, jamais l'adresse. Quelques clubs et les logos : pages Wikipédia des clubs. Salles des clubs : sites de la Ville de Paris (saison 2026-2027), des comités de basket, de l'Office des sports de Lyon, des villes et des clubs ; adresses placées avec Data ES et la Géoplateforme IGN. Contacts des clubs (e-mail, téléphone, site, Instagram) : coordonnées publiées par les clubs, leur ville ou leur comité ; ni adresse au nom d'une personne, ni portable de bénévole. BasketSpot n’exploite ces données qu’à des fins de mise en relation avec les clubs.</p>
       <p><b>Droit de rectification et de retrait</b> — Tout club ou correspondant peut demander la correction ou la suppression de ses informations en écrivant à ${mail} (lien également présent sur chaque fiche club). Les demandes sont traitées sous 30 jours.</p>
       <p><b>Sans compte</b> — Tes favoris restent uniquement sur ton appareil. Aucun cookie, aucun traceur publicitaire. La fréquentation est mesurée par de simples compteurs anonymes (nombre de visites et d’actions par jour, par exemple « fiche club ouverte » ou « itinéraire demandé »), sans cookie, sans identifiant et sans adresse IP conservée : aucune donnée ne permet de t’identifier.</p>
       <p><b>Avec un compte</b> — Nous enregistrons ton adresse e-mail (pour la connexion, jamais affichée), ton prénom ou pseudo (visible des autres joueurs), et ce que tu publies : check-ins, sessions et inscriptions, messages du chat, terrains proposés, demandes de gestion de club et infos de fiche club. Si tu te connectes avec Google, Google nous transmet ton adresse e-mail et ton prénom (rien d’autre n’est utilisé). Base légale : l’exécution du service que tu demandes en créant un compte (art. 6.1.b du RGPD). Le service est réservé aux personnes d’au moins 15 ans.</p>
@@ -6777,7 +6785,7 @@ function openLegal(kind){
       <p><b>Durée de conservation</b> — Les check-ins sont effacés automatiquement après 30 jours, les sessions 30 jours après leur date, les messages du chat après 90 jours. Le reste (profil, terrains proposés, fiches club) est conservé tant que ton compte existe, puis effacé immédiatement à sa suppression.</p>
       <p><b>Tes droits</b> — Accès, rectification, effacement, portabilité, limitation, opposition : bouton « Supprimer mon compte » dans Profil, ou écris à ${mail}. Réponse sous un mois. Tu peux aussi adresser une réclamation à la CNIL (cnil.fr).</p>
       <p><b>Services tiers</b> — Fond de carte © OpenStreetMap / CARTO, transports en commun © OpenStreetMap (serveur Overpass), météo Open-Meteo, adresses IGN Géoplateforme, équipements sportifs Data ES (ministère des Sports, Licence Ouverte 2.0). Ces services reçoivent ton adresse IP lors de leur chargement. Les polices de caractères sont hébergées sur le site lui-même (aucune requête vers Google).</p>
-      <p style="color:var(--text-low)">Dernière mise à jour : 25 novembre 2026.</p>`;
+      <p style="color:var(--text-low)">Dernière mise à jour : 23 décembre 2026.</p>`;
   }
   document.getElementById('legal-backdrop').classList.add('show');
   refreshIcons();
