@@ -1124,6 +1124,14 @@
   .home-club-cta .hc-txt b{ font-size:14.5px; color:var(--text-hi); }
   .verified-pill{ display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700; padding:4px 9px; border-radius:8px; background:rgba(30,100,200,0.10); color:#1E5FB4; }
   .cd-logo-row{ display:flex; align-items:center; gap:12px; margin-top:6px; }
+  .gp-res{ border:1px solid var(--line); border-radius:12px; margin-top:6px; overflow:hidden; background:var(--bg-card); }
+  .gp-res:empty{ display:none; }
+  .gp-res button{ display:block; width:100%; text-align:left; border:0; border-top:1px solid var(--line); background:none; color:var(--text-hi); font:inherit; font-size:13.5px; padding:11px 12px; cursor:pointer; }
+  .gp-res button:first-child{ border-top:0; }
+  .gp-res div{ padding:11px 12px; font-size:12.5px; color:var(--text-mid); }
+  .gp-map{ height:190px; border-radius:12px; border:1px solid var(--line); margin-top:8px; z-index:0; }
+  .gp-map[hidden]{ display:none; }
+  .cf-hint{ font-size:11.5px; color:var(--text-mid); margin-top:4px; }
   .cd-logo-prev{ width:64px; height:64px; border-radius:14px; border:1px solid var(--line); background:#fff center/contain no-repeat; flex:none; }
   .cd-progress{ height:8px; border-radius:6px; background:var(--line); overflow:hidden; margin:6px 0 2px; }
   .cd-progress > i{ display:block; height:100%; background:var(--accent-2); border-radius:6px; transition:width .3s; }
@@ -2409,6 +2417,7 @@ let MAP_OV = {};
 /* Photos des terrains (voir plus bas) : déclarées tôt car renderMarkers() s'en sert dès le démarrage. */
 const PHOTO_SURF = new Set(['sable','herbe','bitume']);
 let SPOT_PHOTOS = {};
+let claimsReady = Promise.resolve(); // mes demandes de gestion et mon rôle, chargés après la connexion
 try{ MAP_OV = JSON.parse(localStorage.getItem('bs_map_ov') || '{}') || {}; }catch(e){ MAP_OV = {}; }
 function ovKey(o){ return (o && o.type_surface === 'gymnase' && o.geo_key) ? 'g:' + o.geo_key : (o ? o.id : ''); }
 function ovPatch(x, o){
@@ -3511,7 +3520,7 @@ async function sbSetUser(user){
   myProfile = { name: prof.display_name, email: user.email, id: user.id, avatar: prof.avatar_url || '' };
   renderAccountActions(true);
   renderProfileStats();
-  loadMyClaims().then(()=>{ if(typeof renderAdminPanel==='function') renderAdminPanel(); });
+  claimsReady = loadMyClaims(); claimsReady.then(()=>{ if(typeof renderAdminPanel==='function') renderAdminPanel(); });
 }
 if(SB_ON){
   /* Ne jamais attendre un appel Supabase dans ce rappel : il s'exécute pendant que la librairie
@@ -4685,15 +4694,15 @@ function clubSheetHTML(club){
 
       <div class="cs-pane" data-pane="i">
         <div class="cs-h">Infos club</div>
-        ${club.pinned && gyms.length ? info('map-pin', esc(gyms[0].name), esc([gyms[0].address, gyms[0].city].filter(Boolean).join(', ')) + ' · horaires à confirmer auprès du club') : info('map-pin', 'Placé au centre de ' + esc(club.city||'sa commune'), 'La salle où joue le club reste à confirmer')}
-        ${club.wiki ? info('file-text', 'Club ajouté à la main (liste non officielle, à vérifier)', 'Dép. ' + esc(club.dep||'—')) : info('file-text', 'Association déclarée (liste non officielle, à vérifier)', 'SIREN ' + esc(String(club.id).replace('club_','')) + ' · Dép. ' + esc(club.dep||'—'))}
+        ${club.pinned && gyms.length ? info('map-pin', esc(gyms[0].name), esc([gyms[0].address, gyms[0].city].filter(Boolean).join(', ')) + (clubGymByClub(club) ? ' · gymnase indiqué par le club' : ' · horaires à confirmer auprès du club')) : info('map-pin', 'Placé au centre de ' + esc(club.city||'sa commune'), 'La salle où joue le club reste à confirmer')}
+        ${club.wiki ? info('file-text', 'Club ajouté à la main (liste non officielle, à vérifier)', 'Dép. ' + esc(club.dep||'—')) : ''}
         ${club.gender && club.gender!=='Non renseigné' ? info('users', esc(club.gender), club.gender==='Mixte' ? 'Équipes masculines et féminines' : 'Équipes ' + (club.gender==='Féminin' ? 'féminines' : 'masculines')) : ''}
         ${club.contact_email ? info('mail', esc(club.contact_email), 'Écrire au club', 'mailto:' + esc(club.contact_email)) : ''}
         ${phone ? info('phone', esc(club.contact_phone), 'Appeler le club', 'tel:' + esc(phone)) : ''}
         ${site ? info('globe', siteLabel(site), esc(site.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')), esc(site)) : ''}
         ${insta ? info('instagram', 'Instagram', '@' + esc(insta.replace(/^.*instagram\.com\//,'').replace(/[\/?#].*$/,'')), esc(insta)) : ''}
-        ${club.contact_email || phone || site || insta ? `<div class="cs-note">Contact public relevé en décembre 2026. Il a pu changer.</div>` : ''}
-        ${club.official_link ? (club.wiki ? info('external-link', club.srcLabel, 'Source de cette fiche', club.official_link) : info('external-link', 'Fiche officielle', 'Répertoire des associations (INSEE)', club.official_link)) : ''}
+        ${club.contact_email || phone || site || insta ? `<div class="cs-note">${clubContactNote(club)}</div>` : ''}
+        ${club.wiki && club.official_link ? info('external-link', club.srcLabel, 'Source de cette fiche', club.official_link) : ''}
         ${clubDetailsHTML(club)}
         ${clubYouthHTML(club)}
         <div class="club-tourn-zone">${clubTournamentsHTML(club)}</div>
@@ -4728,8 +4737,8 @@ async function fillClubTeams(club){
   refreshIcons();
 }
 
-function openClubFromMap(club){
-  currentSpotId = null; trackEvent('club_open');
+function openClubFromMap(club, refresh){
+  currentSpotId = null; if(!refresh) trackEvent('club_open');
   sheetEl.innerHTML = clubSheetHTML(club);
   addSheetClose();
   refreshIcons();
@@ -4802,7 +4811,14 @@ async function loadClubDetails(){
   try{
     const { data } = await sb.from('club_details').select('*');
     CLUB_DETAILS = {}; (data||[]).forEach(d=>{ CLUB_DETAILS['club_'+d.club_id] = d; });
-    applyClubDetailLogos();
+    /* Fiche déjà ouverte (lien direct) : on la réaffiche avec les infos du club. */
+    const open = sheetEl.classList.contains('show') && currentSpotId === null && clubs.find(c=> c.id === currentSheetClubId);
+    const lat0 = open && open.latitude, lon0 = open && open.longitude;
+    applyClubDetails();
+    if(open && CLUB_DETAILS[open.id]){
+      if(open.latitude !== lat0 || open.longitude !== lon0) map.setView([open.latitude, open.longitude], map.getZoom());
+      openClubFromMap(open, true);
+    }
     if(document.getElementById('view-clubs').classList.contains('active')) renderClubs(true);
   }catch(e){}
 }
@@ -4812,26 +4828,59 @@ async function loadMyClaims(){
     const { data } = await sb.from('club_claims').select('club_id,status').eq('user_id', myUid);
     MY_CLAIMS = {}; (data||[]).forEach(c=>{ MY_CLAIMS[c.club_id] = c.status; });
     const { data: adm } = await sb.rpc('is_admin'); IS_ADMIN = !!adm;
-    if(IS_ADMIN) refreshEsSnapshot(false);
+    if(IS_ADMIN){ refreshEsSnapshot(false); remindPendingClaims(); }
     loadSpotPhotos();
     syncFavoritesWithAccount();
   }catch(e){}
 }
-/* Logo envoyé par le club : il remplace celui de l'annuaire. */
-function applyClubDetailLogos(){
-  let changed = false;
-  Object.entries(CLUB_DETAILS).forEach(([id,d])=>{
-    if(!d || !d.logo || !/^data:image\//.test(d.logo)) return;
-    const c = clubs.find(x=>x.id===id); if(c && c.logo !== d.logo){ c.logo = d.logo; changed = true; }
+/* Prévient l'administrateur, à l'ouverture de l'appli, que des clubs attendent une réponse. */
+async function remindPendingClaims(){
+  const { count } = await sb.from('club_claims').select('id', { count:'exact', head:true }).eq('status','pending');
+  if(count) showToast(`${count} demande${count>1?'s':''} de club à valider dans Profil`, 'shield-check');
+}
+/* Logo, contact et gymnase donnés par le club : ils remplacent ceux de l'annuaire.
+   Les valeurs d'origine restent dans c._base, pour revenir en arrière si le club les retire. */
+const CLUB_LOGO_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/]+=*$/;
+const CLUB_BASE_KEYS = ['logo','contact_email','contact_phone','contact_site','contact_insta','homeGym','gymsList','geo_key','latitude','longitude','geo_approx','geo_level','pinned'];
+function applyClubDetail(c, d){
+  if(!c._base){ c._base = {}; CLUB_BASE_KEYS.forEach(k=>{ c._base[k] = c[k]; }); }
+  Object.assign(c, c._base);
+  if(d.logo && CLUB_LOGO_RE.test(d.logo)) c.logo = d.logo;
+  if(d.contact_email) c.contact_email = d.contact_email;
+  if(d.contact_phone) c.contact_phone = d.contact_phone;
+  if(d.website) c.contact_site = d.website;
+  if(d.instagram) c.contact_insta = d.instagram;
+  if(d.gym_lat == null || !d.gym_name) return;
+  const g = { name:d.gym_name, address:d.gym_address || '', postcode:d.gym_postcode || '', city:d.gym_city || c.city };
+  const old = c._base.homeGym, oldKey = c._base.geo_key;
+  c.homeGym = g;
+  c.gymsList = [g].concat((c._base.gymsList || []).filter(x=> x !== old && norm(x.name) !== norm(g.name)));
+  c.geo_key = geoKey(g.name, g.city, g.postcode);
+  c.latitude = d.gym_lat; c.longitude = d.gym_lon; c.geo_approx = false; c.geo_level = 0; c.pinned = true;
+  /* L'ancien gymnase ne doit plus afficher ce club sur la carte. */
+  if(old) spots = spots.filter(s=>{
+    if(s.type_surface !== 'gymnase' || s.geo_key !== oldKey || !(s.usedByClubs || []).includes(c.name)) return true;
+    s.usedByClubs = s.usedByClubs.filter(n=> n !== c.name);
+    return s.usedByClubs.length > 0;
   });
+}
+function applyClubDetails(){
+  let changed = false;
+  clubs.forEach(c=>{ const d = CLUB_DETAILS[c.id]; if(d){ applyClubDetail(c, d); changed = true; } });
   if(changed && typeof renderMarkers === 'function'){ try{ renderMarkers(); }catch(e){} }
 }
 /* Part de la fiche complétée par le club (pour l'encourager à tout remplir). */
-const CD_FIELDS = [['logo','Logo'],['description','Présentation'],['schedule','Horaires'],['price','Tarif'],['age_groups','Catégories'],['contact_email','Email de contact'],['website','Site ou réseau social']];
+const CD_FIELDS = [['gym_name','Gymnase'],['logo','Logo'],['description','Présentation'],['schedule','Horaires'],['price','Tarif'],['age_groups','Catégories'],['contact_email','Email de contact'],['website','Site ou réseau social']];
 function clubCompletion(d){
   d = d || {};
   const ok = CD_FIELDS.filter(([k])=> k==='website' ? (d.website||d.instagram||d.facebook) : d[k]);
   return { pct: Math.round(100*ok.length/CD_FIELDS.length), missing: CD_FIELDS.filter(f=>!ok.includes(f)).map(f=>f[1]) };
+}
+function clubGymByClub(club){ const d = CLUB_DETAILS[club.id]; return !!(d && d.gym_name && d.gym_lat != null); }
+function clubContactNote(club){
+  const d = CLUB_DETAILS[club.id] || {}, pairs = [['contact_email','contact_email'],['contact_phone','contact_phone'],['contact_site','website'],['contact_insta','instagram']].filter(([k])=> club[k]);
+  const given = pairs.filter(([,k])=> d[k]).length;
+  return given === pairs.length ? 'Contact donné par le club.' : (given ? 'Contact en partie donné par le club, le reste relevé en décembre 2026.' : 'Contact public relevé en décembre 2026. Il a pu changer.');
 }
 function clubRecruitPill(c){
   const d = CLUB_DETAILS[c.id]; if(!d) return '';
@@ -4843,7 +4892,7 @@ function clubDetailsHTML(club){
   const st = MY_CLAIMS[rawClubId(club)];
   let html = '';
   if(d){
-    const links = [['website','globe','Site web'],['instagram','instagram','Instagram'],['facebook','facebook','Facebook']]
+    const links = [['facebook','facebook','Facebook']]
       .map(([k,ic,lbl])=>{ const u = safeUrl(d[k]); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener" class="badge" style="text-decoration:none;"><i data-lucide="${ic}" width="13" height="13"></i> ${lbl}</a>` : ''; }).join('');
     html += `<div class="module club-extra">
       <div class="module-title"><i data-lucide="badge-check" width="14" height="14" style="color:#1E5FB4"></i> Fiche vérifiée · infos données par le club</div>
@@ -4855,8 +4904,6 @@ function clubDetailsHTML(club){
         ${d.age_groups ? `<div class="line"><i data-lucide="users" width="13" height="13"></i><span><b>Catégories d'âge :</b> ${esc(d.age_groups)}</span></div>` : ''}
         ${d.price ? `<div class="line"><i data-lucide="euro" width="13" height="13"></i><span><b>Licence :</b> ${esc(d.price)}</span></div>` : ''}
         ${d.venue_note ? `<div class="line"><i data-lucide="map-pin" width="13" height="13"></i><span class="pre"><b>Accès</b>\n${esc(d.venue_note)}</span></div>` : ''}
-        ${d.contact_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contact_email) ? `<div class="line"><i data-lucide="mail" width="13" height="13"></i><span><a href="mailto:${esc(d.contact_email)}">${esc(d.contact_email)}</a></span></div>` : ''}
-        ${d.contact_phone ? `<div class="line"><i data-lucide="phone" width="13" height="13"></i><span><a href="tel:${esc(d.contact_phone.replace(/[^\d+]/g,''))}">${esc(d.contact_phone)}</a></span></div>` : ''}
       </div>
       ${links ? `<div class="badge-row">${links}</div>` : ''}
     </div>`;
@@ -4865,9 +4912,9 @@ function clubDetailsHTML(club){
     const cp = clubCompletion(d);
     html += `<button class="club-manage-btn" id="club-edit-btn"><i data-lucide="pencil" width="14" height="14" style="vertical-align:-2px"></i> Modifier la fiche du club${cp.pct<100 ? ` · complétée à ${cp.pct} %` : ''}</button>`;
   }
-  else if(st === 'pending') html += `<div class="profile-note" style="margin-top:12px;text-align:center;">Ta demande de gestion est en cours de vérification (en général sous 48 h).</div>`;
+  else if(st === 'pending') html += `<div class="profile-note" style="margin-top:12px;text-align:center;">Ta demande est en cours de vérification (en général sous 48 h). Les infos envoyées s’afficheront ici une fois validées.</div>`;
   else if(!d) html += `<button class="club-manage-btn" id="club-claim-btn"><i data-lucide="badge-check" width="14" height="14" style="vertical-align:-2px"></i> Vous gérez ce club ? Complétez sa fiche gratuitement</button>
-    <div style="text-align:center;font-size:12px;color:var(--text-mid);margin-top:6px;">Logo, horaires, tarifs, recrutement : les joueurs vous trouvent plus facilement.</div>`;
+    <div style="text-align:center;font-size:12px;color:var(--text-mid);margin-top:6px;">Gymnase, contact, logo, horaires : les joueurs vous trouvent plus facilement.</div>`;
   else html += `<button class="club-manage-btn" id="club-claim-btn" style="opacity:.75">Vous faites partie du club ? Demandez l'accès</button>`;
   return html;
 }
@@ -4882,50 +4929,166 @@ document.getElementById('clubadmin-close').addEventListener('click', closeClubAd
 document.getElementById('clubadmin-backdrop').addEventListener('click', e=>{ if(e.target.id==='clubadmin-backdrop') closeClubAdmin(); });
 function bindClubDetailsActions(club){
   const claimBtn = document.getElementById('club-claim-btn');
-  if(claimBtn) claimBtn.addEventListener('click', ()=> requireProfile(()=> openClaimForm(club)));
+  if(claimBtn) claimBtn.addEventListener('click', ()=> openClubForm(club));
   const editBtn = document.getElementById('club-edit-btn');
   if(editBtn) editBtn.addEventListener('click', ()=> openEditForm(club));
 }
+/* Champs communs à la demande de gestion et à la modification : gymnase, contact, logo. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function instaUrl(u){ u = String(u||'').trim(); if(!u) return ''; return /[\/.]/.test(u.replace(/^@/,'')) && /instagram\.com/i.test(u) ? safeUrl(u) : 'https://www.instagram.com/' + encodeURIComponent(u.replace(/^@/,'')) + '/'; }
+function clubGymFieldsHTML(club){
+  const g = club.pinned && club.homeGym ? club.homeGym : {};
+  return `<label>Gymnase principal</label><input class="form-input" id="gp-name" maxlength="120" value="${esc(g.name||'')}" placeholder="ex : Gymnase Jean Moulin">
+    <label>Adresse du gymnase</label><input class="form-input" id="gp-addr" maxlength="200" autocomplete="off" value="${esc([g.address, [g.postcode, g.city].filter(Boolean).join(' ')].filter(Boolean).join(', '))}" placeholder="Numéro, rue et ville">
+    <div class="gp-res" id="gp-res"></div>
+    <div class="gp-map" id="gp-map" hidden></div>
+    <div class="cf-hint" id="gp-hint">Tape l’adresse, puis choisis-la dans la liste.</div>`;
+}
+/* Recherche d'adresse (Géoplateforme IGN) et repère à placer. read() rend null (aucun gymnase),
+   les champs gym_*, ou lève une erreur à afficher. */
+function bindClubGymPicker(club){
+  const el = id=> document.getElementById(id), name = el('gp-name'), addr = el('gp-addr'), res = el('gp-res'), hint = el('gp-hint');
+  let pos = null, gmap = null, pin = null, timer = null, seq = 0;
+  const show = ()=>{
+    el('gp-map').hidden = false; hint.textContent = 'Fais glisser le repère sur l’entrée du gymnase si besoin.';
+    if(!gmap){
+      gmap = L.map('gp-map', { zoomControl:true, attributionControl:true }).setView([pos.lat, pos.lon], 17);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(gmap);
+      pin = L.marker([pos.lat, pos.lon], { draggable:true, icon: L.divIcon({ className:'', html:'<div style="width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35)"></div>', iconSize:[26,26], iconAnchor:[13,30] }) }).addTo(gmap);
+      const moved = ll=>{ pos.lat = ll.lat; pos.lon = ll.lng; };
+      pin.on('dragend', ()=> moved(pin.getLatLng()));
+      gmap.on('click', e=>{ pin.setLatLng(e.latlng); moved(e.latlng); });
+    }else{ gmap.setView([pos.lat, pos.lon], 17); pin.setLatLng([pos.lat, pos.lon]); }
+    setTimeout(()=>{ if(gmap && document.body.contains(el('gp-map'))) gmap.invalidateSize(); }, 60);
+  };
+  if(club.pinned && club.homeGym && club.latitude != null){
+    pos = { lat:club.latitude, lon:club.longitude, address:club.homeGym.address || '', postcode:club.homeGym.postcode || '', city:club.homeGym.city || '' };
+    show();
+  }
+  const search = async ()=>{
+    const q = addr.value.trim(), n = ++seq;
+    if(q.length < 4){ res.innerHTML = ''; return; }
+    try{
+      const near = club.latitude != null ? `&lat=${club.latitude}&lon=${club.longitude}` : '';
+      const r = await fetch(`https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(q)}&limit=5&autocomplete=1${near}`);
+      if(!r.ok) throw new Error(r.status);
+      const list = ((await r.json()).features || []).filter(f=> f.properties.type !== 'municipality');
+      if(n !== seq || !document.body.contains(res)) return;
+      res.innerHTML = list.length ? list.map((f,i)=> `<button type="button" data-i="${i}">${esc(f.properties.label)}</button>`).join('') : '<div>Aucune adresse trouvée. Essaie avec la rue et la ville.</div>';
+      res.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=>{
+        const f = list[+b.dataset.i], p = f.properties;
+        pos = { lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0], address:p.name || '', postcode:p.postcode || '', city:p.city || '' };
+        addr.value = p.label; res.innerHTML = ''; show();
+      }));
+    }catch(e){ if(n === seq && document.body.contains(res)) res.innerHTML = '<div>La recherche d’adresse ne répond pas. Réessaie dans un instant.</div>'; }
+  };
+  addr.addEventListener('input', ()=>{
+    pos = null; el('gp-map').hidden = true; hint.textContent = 'Tape l’adresse, puis choisis-la dans la liste.';
+    clearTimeout(timer); timer = setTimeout(search, 300);
+  });
+  return { read(){
+    const nm = name.value.trim();
+    if(!nm && !addr.value.trim()) return null;
+    if(!nm) throw new Error('Indique le nom du gymnase.');
+    if(!pos) throw new Error('Choisis l’adresse du gymnase dans la liste proposée.');
+    const r6 = x=> Math.round(x*1e6)/1e6;
+    return { gym_name:nm, gym_address:pos.address || null, gym_postcode:pos.postcode || null, gym_city:pos.city || null, gym_lat:r6(pos.lat), gym_lon:r6(pos.lon) };
+  } };
+}
+function clubLogoFieldHTML(logo, canRemove){
+  return `<label>Logo du club</label>
+    <div class="cd-logo-row">
+      <div class="cd-logo-prev" id="cd-logo-prev" style="${logo ? `background-image:url('${esc(logo)}')` : ''}"></div>
+      <div style="flex:1;min-width:0;">
+        <input type="file" id="cd-logo-file" accept="image/png,image/jpeg,image/webp" style="font-size:12.5px;max-width:100%;">
+        <div class="cf-hint">PNG ou JPG, il sera redimensionné automatiquement.${canRemove ? ' <a href="#" id="cd-logo-del">Retirer</a>' : ''}</div>
+      </div>
+    </div>`;
+}
+/* onLogo(image ou null) à chaque changement ; onError(texte) si le fichier ne convient pas. */
+function bindClubLogoPicker(onLogo, onError){
+  const prev = document.getElementById('cd-logo-prev'), del = document.getElementById('cd-logo-del');
+  if(del) del.addEventListener('click', e=>{ e.preventDefault(); prev.style.backgroundImage = ''; onLogo(null); });
+  document.getElementById('cd-logo-file').addEventListener('change', e=>{
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    if(f.size > 8e6){ onError('Image trop lourde (8 Mo maximum).'); return; }
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = ()=>{
+      const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,S,S);
+      const k = (S-16)/Math.max(img.naturalWidth, img.naturalHeight), w = img.naturalWidth*k, h = img.naturalHeight*k;
+      g.drawImage(img, (S-w)/2, (S-h)/2, w, h); URL.revokeObjectURL(url);
+      let q = 0.85, out = c.toDataURL('image/webp', q);
+      if(!/^data:image\/webp/.test(out)) out = c.toDataURL('image/jpeg', 0.85);
+      while(out.length > 110000 && q > 0.4){ q -= 0.15; out = c.toDataURL('image/webp', q); }
+      prev.style.backgroundImage = `url('${out}')`; onError(''); onLogo(out);
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); onError('Image illisible, essaie un PNG ou un JPG.'); };
+    img.src = url;
+  });
+}
+/* Demande, modification ou simple rappel, selon où en est la personne connectée. */
+function openClubForm(club){
+  requireProfile(async ()=>{
+    await claimsReady;
+    const st = MY_CLAIMS[rawClubId(club)];
+    if(st === 'approved' || IS_ADMIN) openEditForm(club);
+    else if(st === 'pending') showToast('Ta demande est en cours de vérification', 'clock');
+    else openClaimForm(club);
+  });
+}
 function openClaimForm(club){
-  openClubAdmin('Gérer ' + club.name, `
-    <div class="profile-note">Après vérification par BasketSpot, tu pourras compléter la fiche : horaires, tarifs, recrutement, essai gratuit, liens.</div>
+  openClubAdmin('Compléter ' + club.name, `
+    <div class="profile-note">Envoie les infos de ton club : elles sont publiées dès que BasketSpot a vérifié que tu en fais partie. Tu pourras ensuite modifier la fiche quand tu veux. Seuls ton rôle et un moyen de vérifier sont obligatoires.</div>
+    ${clubGymFieldsHTML(club)}
+    <label>Email public du club</label><input class="form-input" id="cl-contact_email" type="email" maxlength="110" value="${esc(club.contact_email||'')}" placeholder="contact@monclub.fr">
+    <label>Téléphone public</label><input class="form-input" id="cl-contact_phone" type="tel" maxlength="25" value="${esc(club.contact_phone||'')}">
+    <label>Site web</label><input class="form-input" id="cl-website" maxlength="200" value="${esc(club.contact_site||'')}">
+    <label>Instagram</label><input class="form-input" id="cl-instagram" maxlength="200" value="${esc(club.contact_insta||'')}" placeholder="@monclub">
+    <div class="cf-hint">Ces coordonnées seront visibles par tous : préfère celles du club à des coordonnées personnelles.</div>
+    ${clubLogoFieldHTML(club.logo, false)}
     <label>Ton rôle dans le club</label>
     <select class="form-select" id="claim-role"><option>Président(e)</option><option>Secrétaire</option><option>Entraîneur</option><option>Bénévole / autre</option></select>
-    <label>Comment pouvons-nous vérifier ? <span style="font-weight:400">(email officiel du club, site, numéro d'affiliation…)</span></label>
-    <textarea id="claim-msg" maxlength="500"></textarea>
-    <label>Email pour te recontacter <span style="font-weight:400">(de préférence celui du club)</span></label>
-    <input class="form-input" id="claim-email" type="email" maxlength="110" value="${esc((myProfile && myProfile.email) || '')}">
+    <label>Comment vérifier que tu fais partie du club ?</label>
+    <textarea id="claim-msg" maxlength="500" placeholder="ex : mon nom est sur la page « Bureau » de notre site"></textarea>
+    <div class="cf-hint">Ta demande part avec l’adresse de ton compte${myProfile && myProfile.email ? ' (' + esc(myProfile.email) + ')' : ''}, jamais affichée. Si c’est celle du club, la vérification est plus rapide.</div>
     <div id="claim-err" style="color:var(--danger);font-size:12px;min-height:14px;margin-top:6px;"></div>
-    <button class="submit-btn" id="claim-send">Envoyer ma demande</button>`);
-  document.getElementById('claim-send').addEventListener('click', async ()=>{
-    const role = document.getElementById('claim-role').value;
-    const message = document.getElementById('claim-msg').value.trim();
-    if(message.length < 5){ document.getElementById('claim-err').textContent = 'Explique en quelques mots comment vérifier.'; return; }
-    const contact_email = (document.getElementById('claim-email').value || '').trim().slice(0,110) || null;
-    const { error } = await sb.from('club_claims').insert({ club_id: rawClubId(club), role, message, contact_email });
-    if(error){ document.getElementById('claim-err').textContent = /duplicate|unique/i.test(error.message) ? 'Tu as déjà fait une demande pour ce club.' : 'Envoi impossible : ' + error.message; return; }
-    MY_CLAIMS[rawClubId(club)] = 'pending'; trackEvent('claim');
-    try{ sb.functions.invoke('notify-claim', { body:{ clubName: club.name } }).catch(()=>{}); }catch(e){}
-    closeClubAdmin(); showToast('Demande envoyée, merci', 'check-circle'); openClubFromMap(club);
+    <button class="submit-btn" id="claim-send">Envoyer</button>`);
+  const err = t=>{ document.getElementById('claim-err').textContent = t; };
+  const gym = bindClubGymPicker(club), send = document.getElementById('claim-send');
+  let logo = null;
+  bindClubLogoPicker(l=>{ logo = l; }, err);
+  send.addEventListener('click', async ()=>{
+    const val = id=> document.getElementById(id).value.trim();
+    const role = val('claim-role'), message = val('claim-msg'), id = rawClubId(club);
+    let proposal;
+    try{ proposal = Object.assign({}, gym.read()); }catch(e){ err(e.message); return; }
+    if(val('cl-contact_email') && !EMAIL_RE.test(val('cl-contact_email'))){ err('Adresse email invalide.'); return; }
+    if(message.length < 5){ err('Explique en quelques mots comment vérifier.'); return; }
+    Object.assign(proposal, { contact_email:val('cl-contact_email'), contact_phone:val('cl-contact_phone'), website:safeUrl(val('cl-website')), instagram:instaUrl(val('cl-instagram')), logo });
+    err(''); send.disabled = true;
+    /* Après un refus, la nouvelle demande remplace l'ancienne. */
+    if(MY_CLAIMS[id] === 'rejected') await sb.from('club_claims').delete().eq('club_id', id).eq('user_id', myUid);
+    const { error } = await sb.from('club_claims').insert({ club_id:id, role, message, proposal });
+    send.disabled = false;
+    if(error){ err(/duplicate|unique/i.test(error.message) ? 'Tu as déjà fait une demande pour ce club.' : 'Envoi impossible : ' + error.message); return; }
+    MY_CLAIMS[id] = 'pending'; trackEvent('claim');
+    closeClubAdmin(); showToast('Infos envoyées, merci', 'check-circle'); openClubFromMap(club);
   });
 }
 function openEditForm(club){
   const d = CLUB_DETAILS[club.id] || {};
-  const v = k => esc(d[k] || '');
+  /* Contact déjà connu de l'annuaire : proposé au club, qui le confirme en enregistrant. */
+  const known = { contact_email:club.contact_email, contact_phone:club.contact_phone, website:club.contact_site, instagram:club.contact_insta };
+  const v = k => esc(d[k] || known[k] || '');
   const cp0 = clubCompletion(d);
   openClubAdmin('Fiche de ' + club.name, `
     <div style="font-size:12.5px;color:var(--text-mid)">Fiche complétée à <b id="cd-pct">${cp0.pct} %</b></div>
     <div class="cd-progress"><i id="cd-bar" style="width:${cp0.pct}%"></i></div>
     ${IS_ADMIN ? `<button type="button" class="btn-ghost" id="cd-adm-core" style="width:100%;justify-content:center;margin-top:8px;"><i data-lucide="shield-check" width="15" height="15"></i> Nom, adresse, contact, gymnases (admin)</button>` : ''}
     <div id="cd-missing" style="font-size:11.5px;color:var(--text-mid);min-height:14px;">${cp0.missing.length ? 'À compléter : ' + esc(cp0.missing.join(', ')) : 'Fiche complète'}</div>
-    <label>Logo du club</label>
-    <div class="cd-logo-row">
-      <div class="cd-logo-prev" id="cd-logo-prev" style="${(d.logo||club.logo) ? `background-image:url('${esc(d.logo||club.logo)}')` : ''}"></div>
-      <div style="flex:1;min-width:0;">
-        <input type="file" id="cd-logo-file" accept="image/png,image/jpeg,image/webp" style="font-size:12.5px;max-width:100%;">
-        <div style="font-size:11.5px;color:var(--text-mid);margin-top:4px;">PNG ou JPG, il sera redimensionné automatiquement.${d.logo ? ' <a href="#" id="cd-logo-del">Retirer</a>' : ''}</div>
-      </div>
-    </div>
+    ${clubGymFieldsHTML(club)}
+    ${clubLogoFieldHTML(d.logo || club.logo, !!d.logo)}
     <label class="chk"><input type="checkbox" id="cd-recruiting" ${d.recruiting?'checked':''}> Le club recrute</label>
     <label>Précision sur le recrutement</label><input class="form-input" id="cd-recruiting_note" maxlength="150" value="${v('recruiting_note')}" placeholder="ex : on cherche des passeuses pour l'équipe R2 F">
     <label class="chk"><input type="checkbox" id="cd-trial" ${d.trial?'checked':''}> Séance d'essai gratuite</label>
@@ -4934,7 +5097,7 @@ function openEditForm(club){
     <label>Catégories d'âge</label><input class="form-input" id="cd-age_groups" maxlength="120" value="${v('age_groups')}" placeholder="M13 à seniors, loisirs">
     <label>École de basket / baby basket <span style="font-weight:400">(facultatif)</span></label><input class="form-input" id="cd-ecole_basket" maxlength="150" value="${v('ecole_basket')}" placeholder="ex : mini-basket dès 5 ans le samedi 10h-11h">
     <label>Prix de la licence</label><input class="form-input" id="cd-price" maxlength="80" value="${v('price')}" placeholder="ex : 150 € / an">
-    <label>Accès / lieu d'entraînement <span style="font-weight:400">(facultatif)</span></label><textarea id="cd-venue_note" maxlength="290" placeholder="ex : Gymnase Jean Moulin, entrée par le parking">${v('venue_note')}</textarea>
+    <label>Accès au gymnase, autres salles <span style="font-weight:400">(facultatif)</span></label><textarea id="cd-venue_note" maxlength="290" placeholder="ex : entrée par le parking ; le mercredi au gymnase Pasteur">${v('venue_note')}</textarea>
     <label>Email de contact public</label><input class="form-input" id="cd-contact_email" type="email" maxlength="110" value="${v('contact_email')}" placeholder="contact@monclub.fr">
     <label>Téléphone public <span style="font-weight:400">(facultatif)</span></label><input class="form-input" id="cd-contact_phone" type="tel" maxlength="25" value="${v('contact_phone')}">
     <div style="font-size:11.5px;color:var(--text-mid);margin-top:4px;">Ces coordonnées seront visibles par tous : préférez l'adresse du club plutôt qu'une adresse personnelle.</div>
@@ -4946,41 +5109,26 @@ function openEditForm(club){
   { const ac = document.getElementById('cd-adm-core'); if(ac) ac.addEventListener('click', ()=>{ closeClubAdmin(); openClubFullEdit(club, club.id); }); }
   let newLogo = d.logo || null;
   const TXT = ['recruiting_note','description','schedule','age_groups','ecole_basket','price','venue_note','contact_email','contact_phone','website','instagram','facebook'];
-  const collect = ()=>{ const r = { logo:newLogo }; TXT.forEach(k=>{ r[k] = document.getElementById('cd-'+k).value.trim() || null; }); return r; };
+  const collect = ()=>{ const r = { logo:newLogo, gym_name:document.getElementById('gp-name').value.trim() }; TXT.forEach(k=>{ r[k] = document.getElementById('cd-'+k).value.trim() || null; }); return r; };
   const refreshPct = ()=>{ const cp = clubCompletion(collect());
     document.getElementById('cd-pct').textContent = cp.pct + ' %'; document.getElementById('cd-bar').style.width = cp.pct + '%';
     document.getElementById('cd-missing').textContent = cp.missing.length ? 'À compléter : ' + cp.missing.join(', ') : 'Fiche complète'; };
   document.getElementById('clubadmin-body').addEventListener('input', refreshPct);
-  const del = document.getElementById('cd-logo-del');
-  if(del) del.addEventListener('click', e=>{ e.preventDefault(); newLogo = null; document.getElementById('cd-logo-prev').style.backgroundImage = ''; refreshPct(); });
-  document.getElementById('cd-logo-file').addEventListener('change', e=>{
-    const f = e.target.files && e.target.files[0]; if(!f) return;
-    if(f.size > 8e6){ document.getElementById('cd-err').textContent = 'Image trop lourde (8 Mo maximum).'; return; }
-    const url = URL.createObjectURL(f), img = new Image();
-    img.onload = ()=>{
-      const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,S,S);
-      const k = (S-16)/Math.max(img.naturalWidth, img.naturalHeight), w = img.naturalWidth*k, h = img.naturalHeight*k;
-      g.drawImage(img, (S-w)/2, (S-h)/2, w, h); URL.revokeObjectURL(url);
-      let q = 0.85, out = c.toDataURL('image/webp', q);
-      if(!/^data:image\/webp/.test(out)) out = c.toDataURL('image/jpeg', 0.85);
-      while(out.length > 110000 && q > 0.4){ q -= 0.15; out = c.toDataURL('image/webp', q); }
-      newLogo = out; document.getElementById('cd-logo-prev').style.backgroundImage = `url('${out}')`; document.getElementById('cd-err').textContent = ''; refreshPct();
-    };
-    img.onerror = ()=>{ document.getElementById('cd-err').textContent = 'Image illisible, essaie un PNG ou un JPG.'; };
-    img.src = url;
-  });
+  bindClubLogoPicker(l=>{ newLogo = l; refreshPct(); }, t=>{ document.getElementById('cd-err').textContent = t; });
+  const gym = bindClubGymPicker(club);
+  refreshPct();
   document.getElementById('cd-save').addEventListener('click', async ()=>{
-    const row = Object.assign({ club_id: rawClubId(club) }, collect());
-    ['website','instagram','facebook'].forEach(k=>{ if(row[k]) row[k] = safeUrl(row[k]) || null; });
-    if(row.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.contact_email)){ document.getElementById('cd-err').textContent = 'Adresse email invalide.'; return; }
+    let g; try{ g = gym.read(); }catch(e){ document.getElementById('cd-err').textContent = e.message; return; }
+    const row = Object.assign({ club_id: rawClubId(club) }, collect(), g || { gym_name:null, gym_address:null, gym_postcode:null, gym_city:null, gym_lat:null, gym_lon:null });
+    ['website','facebook'].forEach(k=>{ if(row[k]) row[k] = safeUrl(row[k]) || null; });
+    row.instagram = instaUrl(row.instagram) || null;
+    if(row.contact_email && !EMAIL_RE.test(row.contact_email)){ document.getElementById('cd-err').textContent = 'Adresse email invalide.'; return; }
     row.recruiting = document.getElementById('cd-recruiting').checked;
     row.trial = document.getElementById('cd-trial').checked;
     const { error } = await sb.from('club_details').upsert(row);
     if(error){ document.getElementById('cd-err').textContent = 'Enregistrement impossible : ' + error.message; return; }
     CLUB_DETAILS[club.id] = Object.assign({}, d, row); trackEvent('club_edit');
-    if(!row.logo){ const base = CLUB_LOGOS[rawClubId(club)]; if(base) club.logo = base; else delete club.logo; }
-    applyClubDetailLogos();
+    applyClubDetails();
     closeClubAdmin(); showToast('Fiche du club mise à jour', 'check-circle'); openClubFromMap(club);
   });
 }
@@ -4998,6 +5146,22 @@ function usageStatsHTML(views, weekAgo){
       rows.map(([k,l])=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${l}</td><td style="text-align:right">${wk[k]||0}</td><td style="text-align:right"><b>${tot[k]}</b></td></tr>`).join('') + `</table>`
     : `<span style="color:var(--text-mid)">Pas encore de données : elles apparaîtront au fil des visites.</span>`) + `</div>`;
 }
+/* Infos jointes à une demande, et indice de confiance tiré de l'adresse de connexion. */
+function claimProposalHTML(c){
+  const p = c.proposal || {}, club = clubs.find(x=> x.id === 'club_' + c.club_id) || {};
+  const mail = String(c.contact_email||'').toLowerCase(), dom = mail.split('@')[1] || '';
+  let host = ''; try{ host = new URL(safeUrl((club._base || club).contact_site)).hostname.replace(/^www\./,''); }catch(e){}
+  const known = String((club._base || club).contact_email || '').toLowerCase();
+  const trust = mail && mail === known ? 'Adresse identique au contact public du club' : (dom && dom === host ? 'Adresse du même domaine que le site du club' : '');
+  const out = [`<div style="margin-top:6px;font-weight:700;color:${trust ? 'var(--accent-2)' : 'var(--danger)'}">${trust || 'Lien avec le club à vérifier avant de valider'}</div>`];
+  if(p.gym_name && p.gym_lat != null){
+    const km = club.latitude != null ? L.latLng(club.latitude, club.longitude).distanceTo([p.gym_lat, p.gym_lon])/1000 : null;
+    out.push(`<div><b>Gymnase :</b> ${esc(p.gym_name)}${p.gym_address ? ', ' + esc(p.gym_address) : ''} ${esc(p.gym_city||'')} · <a href="https://www.google.com/maps/search/?api=1&query=${+p.gym_lat},${+p.gym_lon}" target="_blank" rel="noopener">voir la position</a>${km != null ? ` (à ${km.toFixed(1).replace('.', ',')} km du point actuel)` : ''}</div>`);
+  }
+  [['contact_email','Email'],['contact_phone','Téléphone'],['website','Site'],['instagram','Instagram']].forEach(([k,l])=>{ if(p[k]) out.push(`<div style="overflow-wrap:anywhere"><b>${l} :</b> ${esc(p[k])}</div>`); });
+  if(p.logo && CLUB_LOGO_RE.test(p.logo)) out.push(`<img src="${p.logo}" alt="Logo proposé" style="width:64px;height:64px;border-radius:12px;border:1px solid var(--line);margin-top:6px;background:#fff;">`);
+  return out.join('');
+}
 /* Panneau de modération (visible uniquement par l'administrateur) */
 async function renderAdminPanel(){
   const box = document.getElementById('admin-panel'); if(!box) return;
@@ -5005,7 +5169,7 @@ async function renderAdminPanel(){
   const since = new Date(Date.now() - 30*864e5).toISOString().slice(0,10);
   if(!ES_SNAP_INFO) await getEsSnapshot(false);
   const [{ data: claims }, { data: spotsP }, { data: views }] = await Promise.all([
-    sb.from('club_claims').select('id,club_id,role,message,contact_email,created_at').eq('status','pending').order('created_at'),
+    sb.from('club_claims').select('id,club_id,role,message,contact_email,created_at,proposal').eq('status','pending').order('created_at'),
     sb.from('user_spots').select('id,name,city,type_surface,latitude,longitude,created_at').eq('status','pending').order('created_at'),
     sb.from('page_views').select('day,kind,views').gte('day', since)
   ]);
@@ -5023,8 +5187,8 @@ async function renderAdminPanel(){
   const clubName = id => (clubs.find(c=>c.id==='club_'+id)||{}).name || id;
   box.innerHTML = statsHTML + `<div class="filter-section-label" style="padding:4px 0 8px;">Modération</div>` +
     ((claims||[]).length || (spotsP||[]).length || photosP.length ? '' : `<div class="profile-note">Rien à valider pour l'instant.</div>`) +
-    (claims||[]).map(c=>`<div class="admin-item"><b>Gestion : ${esc(clubName(c.club_id))}</b><br>${esc(c.role||'')} · ${esc(c.contact_email||'')}<br><span style="color:var(--text-mid)">${esc(c.message||'')}</span>
-      <div class="row"><button data-claim="${c.id}" data-st="rejected">Refuser</button><button class="ok" data-claim="${c.id}" data-st="approved">Valider</button></div></div>`).join('') +
+    (claims||[]).map(c=>`<div class="admin-item"><b>Gestion : ${esc(clubName(c.club_id))}</b><br>${esc(c.role||'')} · ${esc(c.contact_email||'')}<br><span style="color:var(--text-mid)">${esc(c.message||'')}</span>${claimProposalHTML(c)}
+      <div class="row"><button data-claim-open="${esc(c.club_id)}">Voir la fiche</button><button data-claim="${c.id}" data-st="rejected">Refuser</button><button class="ok" data-claim="${c.id}" data-st="approved">Valider</button></div></div>`).join('') +
     (spotsP||[]).map(s=>`<div class="admin-item"><b>Terrain : ${esc(s.name)}</b><br>${esc(s.city)} · ${esc((SURFACE_META[s.type_surface]||{}).label||s.type_surface)} · <a href="https://www.google.com/maps/search/?api=1&query=${s.latitude},${s.longitude}" target="_blank" rel="noopener">voir la position</a>
       <div class="row"><button data-spot="${s.id}" data-st="rejected">Refuser</button><button class="ok" data-spot="${s.id}" data-st="approved">Publier</button></div></div>`).join('') +
     photosP.map(p=>{ const sp = spotOfKey(p.spot_key); return `<div class="admin-item"><b>Photo : ${esc(sp ? sp.name : p.spot_key)}</b>${sp ? ' · ' + esc(sp.city || '') : ''}
@@ -5048,7 +5212,15 @@ async function renderAdminPanel(){
   box.querySelectorAll('[data-ph-open]').forEach(b=> b.addEventListener('click', ()=>{ if(typeof showView === 'function') try{ showView('map'); }catch(e){} openSheet(b.dataset.phOpen); }));
   box.querySelectorAll('[data-trash-restore]').forEach(b=>b.addEventListener('click', ()=>{ b.disabled = true; restoreFromTrash(b.dataset.trashRestore); }));
   box.querySelectorAll('[data-ov-undo]').forEach(b=>b.addEventListener('click', ()=>{ if(confirm('Annuler cette modification et rétablir le point d’origine ?')) undoMapOverride(b.dataset.ovUndo); }));
-  box.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click', async ()=>{ await sb.from('club_claims').update({ status:b.dataset.st }).eq('id', b.dataset.claim); showToast(b.dataset.st==='approved'?'Demande validée':'Demande refusée','check-circle'); renderAdminPanel(); }));
+  box.querySelectorAll('[data-claim-open]').forEach(b=> b.addEventListener('click', ()=>{ const c = clubs.find(x=> x.id === 'club_' + b.dataset.claimOpen); if(c) openClubFromMap(c); }));
+  box.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click', async ()=>{
+    b.disabled = true;
+    const { error } = await sb.from('club_claims').update({ status:b.dataset.st }).eq('id', b.dataset.claim);
+    if(error){ b.disabled = false; showToast('Enregistrement impossible : ' + error.message, 'alert-circle'); return; }
+    showToast(b.dataset.st==='approved' ? 'Demande validée, infos publiées' : 'Demande refusée','check-circle');
+    if(b.dataset.st==='approved') await loadClubDetails();
+    renderAdminPanel();
+  }));
   box.querySelectorAll('[data-spot]').forEach(b=>b.addEventListener('click', async ()=>{ await sb.from('user_spots').update({ status:b.dataset.st }).eq('id', b.dataset.spot); showToast(b.dataset.st==='approved'?'Terrain publié':'Terrain refusé','check-circle'); renderAdminPanel(); if(b.dataset.st==='approved') loadUserSpots(); }));
 }
 /* ===================== PHOTOS DES TERRAINS (beach, green, street) =====================
@@ -7162,11 +7334,7 @@ function clubPageUrl(c){ return new URL('./?club=' + encodeURIComponent(rawClubI
     openClubFromMap(club);
     /* ?club=…&gerer=1 : ouvre directement la demande de gestion (lien des emails et des pages club). */
     let gerer = null; try{ gerer = new URLSearchParams(location.search).get('gerer'); }catch(e){}
-    if(gerer && SB_ON) setTimeout(()=>{
-      const st = MY_CLAIMS[rawClubId(club)];
-      if(st === 'approved' || IS_ADMIN) openEditForm(club);
-      else if(st !== 'pending') requireProfile(()=> openClaimForm(club));
-    }, 1600);
+    if(gerer && SB_ON) setTimeout(()=> openClubForm(club), 1600);
   })();
 })();
 /* Liens directs des pages Google : ?terrain=<numéro Data ES> ouvre la fiche du terrain,
