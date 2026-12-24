@@ -18,6 +18,7 @@ Site statique (GitHub Pages, branche `main` = en ligne sur basketspot.fr) + base
 - Styles : début de `index.html` (avant la ligne `/* ===================== STOCKAGE`). Tout le code de l'appli est ensuite, par sections `=====`.
 - Clubs : `{id, name, dep, city, postcode, lat, lon, sigle, exact?, gyms?, src?}`. `exact` = placé sur son gymnase, sinon centre de la commune. Identifiants : SIREN, ou `wp- vp- vb- va- vr- vs-` pour les ajouts. Ne pas changer un id : des liens `?club=<id>` ont été envoyés par e-mail.
 - Logo d'un club : `logos/<id>.webp` + son id dans `CLUB_LOGOS` (`index.html`).
+- Fiche complétée par un club : demande dans `club_claims` (infos jointes dans `proposal`), publiée dans `club_details` à la validation ; `applyClubDetail` la pose par-dessus `data/clubs.js`. Changements de base : `tools/sql/`.
 - Des sections héritées parlent de FFBB, classements, calendriers : aucune donnée de la FFBB n'est chargée. Ne pas s'en servir comme source.
 
 ## Règles
