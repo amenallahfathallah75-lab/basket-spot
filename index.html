@@ -2032,7 +2032,7 @@ let clubs = REAL_CLUBS_RAW.concat(EXTRA_IDF_CLUBS_RAW).concat(EXTRA_HDF_CLUBS_RA
 });
 
 /* Vrais logos de clubs (WebP, 168 px maximum), dans logos/<numéro du club>.webp.
-   Provenance : pages Wikipédia des clubs et Wikimedia Commons, déc. 2026 (crédits : confidentialite.html). Ils appartiennent aux clubs ;
+   Provenance : pages Wikipédia des clubs, Wikimedia Commons et sites des clubs, déc. 2026 (crédits : confidentialite.html). Ils appartiennent aux clubs ;
    pour en retirer un, supprimer son numéro ici et son fichier dans logos/.
    Utilisés en priorité sur le badge couleur généré automatiquement. */
 const CLUB_LOGOS = {};
@@ -2059,7 +2059,39 @@ const CLUB_LOGOS = {};
   "wp-jda-dijon","wp-ldlc-asvel-feminin","wp-le-mans-sarthe-basket","wp-limoges-csp",
   "wp-nanterre-92","wp-paris-basketball","wp-poitiers-basket-86","wp-puc-paris",
   "wp-rouen-metropole-basket","wp-saint-charles-charenton","wp-sig-strasbourg","wp-smuc-marseille",
-  "wp-stade-francais","wp-stade-rochelais","wp-toulouse-basketball-club","wp-us-metro"
+  "wp-stade-francais","wp-stade-rochelais","wp-toulouse-basketball-club","wp-us-metro",
+  /* Île-de-France, déc. 2026 : logos relevés sur les sites des clubs et des comités 77 et 78,
+     sans accord écrit des clubs. Sites interdisant la reproduction : écartés. */
+  "100266279","102173192","130919947","315651612","316313980","317273704",
+  "326102811","338822000","340002542","340005834","341848919","385152723",
+  "391996220","393354857","398743930","399065259","400814786","402532121",
+  "402654826","408662286","410960199","413772088","421167248","421602863",
+  "422200428","422221788","424171098","424892560","430012880","430041608",
+  "432789410","435234778","438491599","438920928","439231010","439764218",
+  "442571337","442929568","443126362","445363526","447722315","447764622",
+  "448080259","448116798","448220079","450049325","450182050","451004816",
+  "451895270","452119159","452798895","453054975","478123078","478743628",
+  "480755966","481395663","483918710","484383286","491586855","491683348",
+  "492995865","501144356","508451424","511563579","512947078","518320288",
+  "527638977","528383615","532117207","532662202","533119277","533458998",
+  "534810924","538420779","753083682","753831221","784996803","789645769",
+  "795133388","802228882","803264068","804410264","813648086","814153979",
+  "814673182","819845082","820309375","825315294","828022251","834012155",
+  "835301292","844366658","848829263","851307611","878280569","878895242",
+  "890235005","894227065","898766571","902984905","903368801","915370563",
+  "918790551","920463098","921254827","922955125","923739189","923854764",
+  "924312283","928030790","933064412","vb-ac-boulogne-billancourt-basket","vb-alc-souppes-sur-loing-basket","vb-as-bondy-basket",
+  "vb-as-cernay-basket","vb-as-chartrettes-basket","vb-as-creteil-basket","vb-as-evry-basket","vb-as-fontenay-aux-roses-basket","vb-as-fontenay-le-fleury-basket",
+  "vb-as-hericy-fontaine-le-port-basket","vb-as-le-mesnil-le-roi-basket","vb-as-le-mesnil-saint-denis-basket","vb-as-mantaise-basket","vb-as-marolles-sur-seine-basket","vb-as-meudon-basket",
+  "vb-as-moisenay-basket","vb-as-montigny-le-bretonneux-basket","vb-as-orly-basket","vb-asbb-noisy-bailly","vb-asl-janville-lardy-basket","vb-avenir-cregy-sports-basket",
+  "vb-bondoufle-ac-basket","vb-ca-orsay-basket","vb-chatou-croissy-basket","vb-co-chennevieres-basket","vb-co-les-ulis-basket","vb-com-bagneux-basket",
+  "vb-cs-braytois-basket","vb-cs-maincy-basket","vb-cs-montereau-basket","vb-cs-pierrelaye-basket","vb-csm-eaubonne-basket","vb-csm-epinay-sur-seine-basket",
+  "vb-espace-sportif-de-sucy-basket","vb-etincelle-sportive-de-brunoy-basket","vb-herblay-basketball-club","vb-jeunesse-arcisienne-basket","vb-js-dampmart-basket","vb-js-la-ferte-gaucher-basket",
+  "vb-la-lorraine-de-saint-mande-basket","vb-lpo-longjumeau-basket","vb-lso-colombes-basket","vb-new-towns-kings","vb-rambouillet-sports-basket","vb-rungis-basket-ball",
+  "vb-sc-gretz-tournan-basket","vb-sepa-moret-basket","vb-so-houilles-basket","vb-stade-multisports-de-montrouge-basket","vb-theobasket","vb-tremblay-athletique-club-basket",
+  "vb-tues-germanoise-basket","vb-us-bois-le-roi-basket","vb-us-champagne-sur-seine-basket","vb-us-conflans-sainte-honorine-basket","vb-us-le-pecq-basket","vb-us-le-vesinet-basket",
+  "vb-us-marly-le-roi-basket","vb-us-roissy-en-brie-basket","vb-usm-gagny-basket","vb-usm-le-plessis-trevise-basket","vb-usm-villeparisis-basket","vb-usm-viroflay-basket",
+  "vb-uso-bezons-basket","vb-vac-basket","vp-as-saint-charles","vp-menilmontant-paris-sports","vp-nicolaite-chaillot"
 ].forEach(id=>{ CLUB_LOGOS[id] = 'logos/'+id+'.webp'; });
 clubs.forEach(c=>{
   const rawId = c.id.replace('club_','');
