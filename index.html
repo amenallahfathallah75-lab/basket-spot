@@ -4695,14 +4695,14 @@ function clubSheetHTML(club){
       <div class="cs-pane" data-pane="i">
         <div class="cs-h">Infos club</div>
         ${club.pinned && gyms.length ? info('map-pin', esc(gyms[0].name), esc([gyms[0].address, gyms[0].city].filter(Boolean).join(', ')) + (clubGymByClub(club) ? ' · gymnase indiqué par le club' : ' · horaires à confirmer auprès du club')) : info('map-pin', 'Placé au centre de ' + esc(club.city||'sa commune'), 'La salle où joue le club reste à confirmer')}
-        ${club.wiki ? info('file-text', 'Club ajouté à la main (liste non officielle, à vérifier)', 'Dép. ' + esc(club.dep||'—')) : info('file-text', 'Association déclarée (liste non officielle, à vérifier)', 'SIREN ' + esc(String(club.id).replace('club_','')) + ' · Dép. ' + esc(club.dep||'—'))}
+        ${club.wiki ? info('file-text', 'Club ajouté à la main (liste non officielle, à vérifier)', 'Dép. ' + esc(club.dep||'—')) : ''}
         ${club.gender && club.gender!=='Non renseigné' ? info('users', esc(club.gender), club.gender==='Mixte' ? 'Équipes masculines et féminines' : 'Équipes ' + (club.gender==='Féminin' ? 'féminines' : 'masculines')) : ''}
         ${club.contact_email ? info('mail', esc(club.contact_email), 'Écrire au club', 'mailto:' + esc(club.contact_email)) : ''}
         ${phone ? info('phone', esc(club.contact_phone), 'Appeler le club', 'tel:' + esc(phone)) : ''}
         ${site ? info('globe', siteLabel(site), esc(site.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')), esc(site)) : ''}
         ${insta ? info('instagram', 'Instagram', '@' + esc(insta.replace(/^.*instagram\.com\//,'').replace(/[\/?#].*$/,'')), esc(insta)) : ''}
         ${club.contact_email || phone || site || insta ? `<div class="cs-note">${clubContactNote(club)}</div>` : ''}
-        ${club.official_link ? (club.wiki ? info('external-link', club.srcLabel, 'Source de cette fiche', club.official_link) : info('external-link', 'Fiche officielle', 'Répertoire des associations (INSEE)', club.official_link)) : ''}
+        ${club.wiki && club.official_link ? info('external-link', club.srcLabel, 'Source de cette fiche', club.official_link) : ''}
         ${clubDetailsHTML(club)}
         ${clubYouthHTML(club)}
         <div class="club-tourn-zone">${clubTournamentsHTML(club)}</div>
