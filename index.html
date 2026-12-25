@@ -67,6 +67,7 @@
 <script src="vendor/supabase.js"></script>
 <script src="data/terrains.js"></script>
 <script src="data/clubs.js"></script>
+<script src="data/niveaux.js"></script>
 <style>
   :root{
     --bg-void:#E7DFC9;
@@ -436,10 +437,6 @@
   }
   .cat-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
   .cat-pill{background:var(--bg-primary);border:1px solid var(--line);color:var(--text-mid);font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:8px;}
-  .cat-pill.national{font-weight:700;}
-  .cat-pill.national.lv-n3{background:rgba(180,83,9,0.12);border-color:rgba(180,83,9,0.4);color:#B45309;}
-  .cat-pill.national.lv-n2{background:rgba(202,138,4,0.14);border-color:rgba(202,138,4,0.45);color:#CA8A04;}
-  .cat-pill.national.lv-elite{background:rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.4);color:#7C3AED;}
   .lv-pro{background:#182B2E;border-color:#182B2E;color:#F5C451;}
   #cat-toggle-chevron{transition:transform .2s ease;}
   .club-actions{display:flex;gap:8px;margin-top:14px;}
@@ -555,10 +552,6 @@
     font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap;flex-shrink:0;min-width:64px;text-align:center;
     background:var(--bg-primary);border:1px solid var(--line);color:var(--text-mid);
   }
-  .legend-badge.lv-national{background:rgba(202,138,4,0.12);border-color:rgba(202,138,4,0.4);color:#CA8A04;}
-  .legend-badge.lv-n3{background:rgba(180,83,9,0.12);border-color:rgba(180,83,9,0.4);color:#B45309;}
-  .legend-badge.lv-n2{background:rgba(202,138,4,0.14);border-color:rgba(202,138,4,0.45);color:#CA8A04;}
-  .legend-badge.lv-elite{background:rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.4);color:#7C3AED;}
   .legend-text{font-size:12.5px;color:var(--text-hi);line-height:1.35;}
   .legend-text b{font-weight:700;}
   .legend-close-btn{background:none;border:none;color:var(--text-low);padding:2px;}
@@ -774,7 +767,6 @@
   .cwm-x{ font:800 12.5px Archivo,sans-serif; color:rgba(255,255,255,.7); }
   .cat-pill.cp-v, .cs-banner .cat-pill.cp-v{ display:inline-flex; align-items:center; gap:5px; background:#fff; color:#16302B; border:1px solid var(--line); border-radius:99px; padding:4px 10px 4px 5px; font-weight:700; font-size:12px; box-shadow:none; }
   .cs-banner .cat-pill.cp-v{ border-color:var(--line); }
-  .cat-pill.cp-v.tap::after{ content:none; }
   .cat-pill.cp-v .cp-ball{ flex:none; }
   .cp-g{ font-size:13px; line-height:1; font-weight:800; }
   .cp-g.g-M{ color:#3B82C4; } .cp-g.g-F{ color:#D4537E; } .cp-g.g-X{ color:#7A6FB0; }
@@ -809,14 +801,13 @@
   #clubadmin-body .pu-sw, .pu-sw{ display:flex; margin:0; text-transform:none; letter-spacing:0; font-weight:500; color:var(--text-hi); justify-content:space-between; align-items:center; padding:11px 2px; border-bottom:1px solid var(--line); font-size:14px; }
   .pu-sw input{ width:40px; height:22px; accent-color:var(--accent); }
   /* Pastilles de niveau cliquables : petite icône « classement » + pulsation aux premières visites. */
-  .cat-row .cat-pill.cp-v{ cursor:pointer; }
-  .cat-row .cat-pill.cp-v::after{ content:''; width:11px; height:11px; margin-left:1px; background:currentColor; opacity:.5; flex:none;
+  .cat-row .cat-pill.cp-v.tap::after{ content:''; width:11px; height:11px; margin-left:1px; background:currentColor; opacity:.5; flex:none;
     -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M5 20V10M12 20V4M19 20v-7'/%3E%3C/svg%3E") center/contain no-repeat;
     mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M5 20V10M12 20V4M19 20v-7'/%3E%3C/svg%3E") center/contain no-repeat; }
   @keyframes pillPulse{ 0%{ box-shadow:0 0 0 0 rgba(210,67,47,.45); } 70%{ box-shadow:0 0 0 8px rgba(210,67,47,0); } 100%{ box-shadow:0 0 0 0 rgba(210,67,47,0); } }
-  body.pill-pulse .cat-row .cat-pill.cp-v{ animation:pillPulse 1.6s ease-out 3; }
-  body.pill-pulse .cat-row .cat-pill.cp-v:nth-child(2){ animation-delay:.25s; }
-  body.pill-pulse .cat-row .cat-pill.cp-v:nth-child(3){ animation-delay:.5s; }
+  body.pill-pulse .cat-row .cat-pill.cp-v.tap{ animation:pillPulse 1.6s ease-out 3; }
+  body.pill-pulse .cat-row .cat-pill.cp-v.tap:nth-child(2){ animation-delay:.25s; }
+  body.pill-pulse .cat-row .cat-pill.cp-v.tap:nth-child(3){ animation-delay:.5s; }
   .pill-tip{ margin-top:12px; background:#182B2E; color:#fff; border-radius:12px; padding:10px 12px; position:relative; }
   .pill-tip::before{ content:''; position:absolute; top:-6px; left:26px; width:12px; height:12px; background:#182B2E; transform:rotate(45deg); }
   .pill-tip b{ display:block; font-size:13.5px; font-weight:700; }
@@ -1144,8 +1135,16 @@
   .home-install .hi-x{ flex:none; width:30px; height:30px; border:none; border-radius:50%; background:rgba(255,255,255,.12); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .brand-mark .bs-ball{ width:74%; height:74%; display:block; }
   #view-clubs.clubs-soon .category-search-label, #view-clubs.clubs-soon .category-box, #view-clubs.clubs-soon .quick-cat-row, #view-clubs.clubs-soon #clubs-near-btn, #view-clubs.clubs-soon .filter-label, #view-clubs.clubs-soon .filter-row, #view-clubs.clubs-soon #club-dep-gender-sticky{ display:none !important; }
-  /* BasketSpot : pas encore de niveaux ni de genre par club. */
-  #view-clubs .category-search-label .info-btn, #view-clubs #quick-cat-row, #map-category-row, #view-clubs #club-gender-filters, #view-clubs #club-gender-filters + *, #club-dep-gender-sticky .filter-section-label + .club-filters + .filter-section-label{ display:none !important; }
+  #map-category-row .quick-cat-chip{ flex:none; white-space:nowrap; }
+  .lv-q{ align-self:center; font-size:11.5px; color:var(--text-mid); }
+  .rk-table a.rk-club{ color:inherit; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; }
+  .tm-h{ font-size:12px; font-weight:700; color:var(--text-mid); margin:10px 0 6px; }
+  .tm-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  #clubadmin-body .tm-chips label{ margin:0; text-transform:none; letter-spacing:0; display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border:1px solid var(--line); border-radius:99px; background:var(--bg-card); color:var(--text-hi); font-size:13px; font-weight:600; cursor:pointer; }
+  .tm-chips label:has(input:checked){ border-color:var(--accent) !important; box-shadow:inset 0 0 0 1px var(--accent); }
+  .tm-chips input{ width:16px; height:16px; margin:0; accent-color:var(--accent); }
+  .tm-youth{ display:grid; grid-template-columns:44px 1fr 1fr; gap:6px 8px; align-items:center; font-size:13px; }
+  .tm-youth .form-select{ margin:0; padding:8px 10px; font-size:13px; }
 
   /* ===================== MODE SOMBRE (nuit bleutée) ===================== */
   html[data-theme="dark"]{ color-scheme:dark;
@@ -1342,6 +1341,7 @@
       </div>
       <div class="quick-cat-row" id="quick-cat-row"></div>
       <button class="chip" id="clubs-near-btn" type="button" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="navigation" width="14" height="14"></i> Clubs près de moi</button>
+      <button class="chip" id="champs-btn" type="button" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="list-ordered" width="14" height="14"></i> Classements</button>
     </div>
     <div id="club-dep-gender-sticky">
       <div class="filter-section-label"><i data-lucide="map-pin" width="12" height="12" style="vertical-align:-1px;"></i> Département</div>
@@ -1830,128 +1830,61 @@ function geoKey(name, city, postcode){
   return [name, postcode, city].map(x=>norm(x).trim()).join('|');
 }
 
-/* ===================== POULE (DIVISION) LABELS ===================== */
-/* Traduit les codes de poule FFBB en libellés lisibles.
-   ARM/ARF = Départementale M/F. PMx/PFx = Prénationale M/F (poule non précisée).
-   Les autres codes restent affichés tels quels (niveau non communiqué). */
-function pouleLabel(code){
-  if(!code) return code;
-  if(code === 'ARM') return 'DEP M';
-  if(code === 'ARF') return 'DEP F';
-  /* Accession régionale par poule lettrée (ARG = poule G, ARH = poule H, … — Val-d'Oise) :
-     niveau départemental, genre non porté par le code (poules mixtes M/F). */
-  if(/^AR[A-Z]$/.test(code)) return 'DEP';
-  /* Codes départementaux spécifiques IDF (77, 92, 91, 93) */
-  if(/^DM/.test(code)) return 'DEP M';
-  if(/^DF/.test(code)) return 'DEP F';
-  if(/^AM/.test(code)) return 'DEP M';
-  if(/^AF/.test(code)) return 'DEP F';
-  if(/^IM/.test(code)) return 'DEP M';
-  if(/^IF/.test(code)) return 'DEP F';
-  if(code === 'ISM' || code === 'POG') return 'DEP M';
-  if(code === 'ISF' || code === 'POF') return 'DEP F';
-  if(/^N3M/.test(code)) return 'N3M';
-  if(/^N3F/.test(code)) return 'N3F';
-  if(/^N2M/.test(code)) return 'N2M';
-  if(/^N2F/.test(code)) return 'N2F';
-  if(/^EAM/.test(code)) return 'ELITE AVENIR M';
-  if(/^EAF/.test(code)) return 'ELITE AVENIR F';
-  if(code === 'LAM' || code === 'LBM') return 'PRO M';
-  if(code === 'LAF') return 'PRO F';
-  if(code === 'ELM') return 'ELITE M';
-  if(code === 'ELF') return 'ELITE F';
-  /* Catégories jeunes (moins de 18 ans), toutes régions confondues */
-  if(/^18/.test(code)) return 'U18';
-  /* Pré-nationale : genre porté en 2e position (PM/PF) ou en dernière position (PNx) */
-  if(/^P[MNFG]/.test(code)){
-    const genderChar = code[1];
-    const last = code[code.length-1];
-    const g = (genderChar === 'N' && (last==='M'||last==='F')) ? last : (genderChar==='G' ? 'M' : genderChar);
-    return 'PRENAT ' + g;
-  }
-  /* Régionale numérotée (1M/1F/2M/2F, R1M/R2M, etc.) */
-  let m = code.match(/^R?([1-3])([MF])/);
-  if(m) return 'REG ' + m[1] + ' ' + m[2];
-  /* Codes de poule régionale sans niveau lisible (ex Pays de la Loire : 8M1, 8F2) */
-  m = code.match(/^\d([MF])\d$/);
-  if(m) return 'REG ' + m[1];
-  /* Régionale par groupe de lettres sans numéro (RMA/RMB, RFA/RFB...) */
-  m = code.match(/^R([MF])/);
-  if(m) return 'REG ' + m[1];
-  /* Format genre-en-tête suivi du niveau (ex Occitanie : M1O, F2O, MPO, FPO) */
-  m = code.match(/^([MF])([1-9])O$/);
-  if(m) return 'REG ' + m[2] + ' ' + m[1];
-  m = code.match(/^([MF])PO$/);
-  if(m) return 'PRENAT ' + m[1];
-  return code;
+/* ===================== NIVEAUX DES ÉQUIPES =====================
+   Un code par championnat senior, du plus haut au plus bas. t = pastille, g = genre, k = couleur,
+   f = filtre rapide, n = nom complet. Codes repris par tools/niveaux.py et par la base (club_teams_ok). */
+const LEVELS = {
+  BE:{ t:'ÉLITE', g:'M', k:'pro', f:'PRO M', n:'Betclic Élite' },
+  LFB:{ t:'LFB', g:'F', k:'pro', f:'PRO F', n:'Ligue féminine (LFB)' },
+  E2:{ t:'ÉLITE 2', g:'M', k:'eli', f:'PRO M', n:'Élite 2' },
+  LF2:{ t:'LF2', g:'F', k:'eli', f:'PRO F', n:'Ligue féminine 2' },
+};
+[['M','masculine'], ['F','féminine']].forEach(([g, a])=>{
+  [1, 2, 3].forEach(i=>{ LEVELS['N' + g + i] = { t:'N' + g + i, g, k:'n' + i, f:'N' + g + i, n:'Nationale ' + a + ' ' + i }; });
+  LEVELS['PN' + g] = { t:'PRÉNAT', g, k:'pn', f:'PRENAT ' + g, n:'Pré-nationale ' + a };
+  ['1', '2', '3', ''].forEach(i=>{ LEVELS['R' + g + i] = { t:i ? 'R' + i : 'RÉG', g, k:i === '3' ? 'r2' : 'r1', f:'REG ' + g, n:('Régionale ' + a + ' ' + i).trim() }; });
+  LEVELS['PR' + g] = { t:'PRÉRÉG', g, k:'dep', f:'DEP ' + g, n:'Pré-régionale ' + a };
+  ['1', '2', '3', '4', ''].forEach(i=>{ LEVELS['D' + g + i] = { t:i ? 'D' + i : 'DÉP', g, k:'dep', f:'DEP ' + g, n:('Départementale ' + a + ' ' + i).trim() }; });
+});
+const LEVEL_ORDER = Object.keys(LEVELS).sort((a, b)=> levelRank(a) - levelRank(b));
+function levelRank(code){
+  const l = LEVELS[code]; if(!l) return 99;
+  return ['pro','eli','n1','n2','n3','pn','r1','r2','dep'].indexOf(l.k) * 10 + (+(/\d$/.exec(code) || [0])[0]) + (/^[RD][MF]$/.test(code) ? 9 : 0);
 }
-function pouleLabels(codes){
-  const seen = [];
-  (codes||[]).forEach(c=>{
-    const label = pouleLabel(c);
-    if(!seen.includes(label)) seen.push(label);
-  });
-  return seen;
-}
-function isNationalLabel(l){
-  return l.startsWith('N3')||l.startsWith('N2')||l.startsWith('ELITE')||l.startsWith('PRO');
-}
-/* Classe CSS de palier national, pour distinguer visuellement N3 < N2 < Élite
-   (au lieu d'un seul badge doré générique pour les trois). */
-function nationalLevelClass(l){
-  if(l.startsWith('N3')) return 'lv-n3';
-  if(l.startsWith('N2')) return 'lv-n2';
-  if(l.startsWith('ELITE')) return 'lv-elite';
-  if(l.startsWith('PRO')) return 'lv-pro';
-  return '';
-}
+function pouleLabels(codes){ return [...new Set(codes || [])].sort((a, b)=> levelRank(a) - levelRank(b)); }
+function isNationalLabel(l){ return !!LEVELS[l] && /^(pro|eli|n\d)$/.test(LEVELS[l].k); }
 
 /* Pastille de catégorie : ballon à la couleur du niveau + symbole du genre.
-   Familles : Pro/Élite violet · National or · Régional bleu · Départemental vert · Jeunes orange (plus foncé = plus haut). */
-const LV_CARD = { pro:'#4C1D95', eli:'#6D28D9', n2:'#8A6508', n3:'#9F1239', pn:'#1D4ED8', r1:'#2563EB', r2:'#3B7BD4', dep:'#15803D', j1:'#9A3412', j2:'#C2410C', j3:'#D9560F', j4:'#E06A1B', j5:'#E4801F', x:'#5D6B66' };
-const LV_COLORS = { pro:'#4C1D95', eli:'#7C3AED', n2:'#B8860B', n3:'#9F1239', pn:'#1D4ED8', r1:'#3B82F6', r2:'#7DB3F7', dep:'#16A34A', j1:'#C2410C', j2:'#EA580C', j3:'#F97316', j4:'#FB923C', j5:'#FDBA74', x:'#8A9A94' };
-function catInfo(label){
-  let l = String(label || '').toUpperCase().trim(), g = '';
-  let m = /^(N[23])([MF])\b/.exec(l); if(m){ return { k: m[1].toLowerCase(), t: m[1], g: m[2] }; }
-  m = /\s([MFX])$/.exec(l); if(m){ g = m[1]; l = l.slice(0, -2).trim(); }
-  let k = 'x', t = l;
-  if(/^PRO/.test(l)){ k = 'pro'; t = 'PRO'; }
-  else if(/^ELITE/.test(l)){ k = 'eli'; t = /AVENIR/.test(l) ? 'ÉLITE AV.' : 'ÉLITE'; }
-  else if(/^N2/.test(l)){ k = 'n2'; t = 'N2'; }
-  else if(/^N3/.test(l)){ k = 'n3'; t = 'N3'; }
-  else if(/^PRENAT/.test(l)){ k = 'pn'; t = 'PRENAT'; }
-  else if((m = /^REG\s?([1-3])/.exec(l))){ k = m[1] === '1' ? 'r1' : 'r2'; t = 'R' + m[1]; }
-  else if(/^REG/.test(l)){ k = 'r1'; t = 'RÉG'; }
-  else if(/^DEP/.test(l)){ k = 'dep'; t = 'DEP'; }
-  else if((m = /^[MU](\d+)/.exec(l))){ const a = +m[1]; k = a >= 20 ? 'j1' : a >= 17 ? 'j2' : a >= 15 ? 'j3' : a >= 13 ? 'j4' : 'j5'; t = 'M' + a; }
-  return { k, t, g };
-}
+   Pro violet, national turquoise, or puis bordeaux, régional bleu, départemental vert, jeunes orange. */
+const LV_CARD = { pro:'#4C1D95', eli:'#6D28D9', n1:'#0E7490', n2:'#8A6508', n3:'#9F1239', pn:'#1D4ED8', r1:'#2563EB', r2:'#3B7BD4', dep:'#15803D', x:'#5D6B66' };
+const LV_COLORS = { pro:'#4C1D95', eli:'#7C3AED', n1:'#0E7490', n2:'#B8860B', n3:'#9F1239', pn:'#1D4ED8', r1:'#3B82F6', r2:'#7DB3F7', dep:'#16A34A', x:'#8A9A94' };
+function catInfo(label){ return LEVELS[label] || { k:'x', t:String(label || ''), g:'' }; }
 function ballIconSVG(c, s){
   return `<svg class="cp-ball" width="${s||16}" height="${s||16}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFFFFF" stroke="#182B2E" stroke-width="1.7"/><g fill="none" stroke="#182B2E" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20"/><path d="M2 12h20"/><path d="M5 4.9c3.4 3.9 3.4 10.3 0 14.2"/><path d="M19 4.9c-3.4 3.9-3.4 10.3 0 14.2"/></g><circle cx="12" cy="12" r="11" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1"/></svg>`;
 }
 function catPillHTML(label, tag){
   tag = tag || 'div';
-  const i = catInfo(label); let title = label; try{ title = LABEL_FULL[label] || LABEL_FULL[normCat(label)] || label; }catch(e){}
+  const i = catInfo(label), title = i.n || label;
   const gs = { M:['♂','Masculin'], F:['♀','Féminin'], X:['⚥','Mixte'] }[i.g];
   return `<${tag} class="cat-pill cp-v" data-cat="${esc(label)}" title="${esc(title)}">${ballIconSVG(LV_COLORS[i.k] || LV_COLORS.x, 17)}<span>${esc(i.t)}</span>${gs ? `<b class="cp-g g-${i.g}" aria-label="${gs[1]}">${gs[0]}</b>` : ''}</${tag}>`;
 }
 
 /* ===================== LEGENDE DES NIVEAUX ===================== */
 const LEVEL_LEGEND = [
-  { badge:'DEP', text:'<b>Départementale</b> — premier échelon, compétition au niveau du département.' },
-  { badge:'REG 2', text:'<b>Régional 2</b> — deuxième division régionale.' },
-  { badge:'REG 1', text:'<b>Régional 1</b> — première division régionale, au-dessus de Régional 2.' },
-  { badge:'PRENAT', text:'<b>Pré-Nationale</b> — juste en dessous du niveau national.' },
-  { badge:'N3', text:'<b>Nationale 3</b> — premier échelon national, géré directement par la FFBB.', cls:'lv-n3' },
-  { badge:'N2', text:'<b>Nationale 2</b> — deuxième division nationale, au-dessus de Nationale 3.', cls:'lv-n2' },
-  { badge:'ELITE', text:'<b>Élite</b> — plus haut niveau fédéral, juste sous le professionnel (Élite Avenir : équipes réserves des clubs pros).', cls:'lv-elite' },
-  { badge:'PRO', text:'<b>Professionnel</b> — championnats professionnels : Betclic Élite et Élite 2 chez les hommes, LFB et LF2 chez les femmes.', cls:'lv-pro' },
+  { badge:'D1 à D4', c:'dep', text:'<b>Départementale</b> : championnats du département. La <b>pré-régionale</b> est la plus haute.' },
+  { badge:'R2, R3', c:'r1', text:'<b>Régionale</b> : championnats de la ligue régionale.' },
+  { badge:'PRÉNAT', c:'pn', text:'<b>Pré-nationale</b> : plus haut niveau régional, juste avant le national.' },
+  { badge:'NM3, NF3', c:'n3', text:'<b>Nationale 3</b> : premier niveau national.' },
+  { badge:'NM2, NF2', c:'n2', text:'<b>Nationale 2</b>.' },
+  { badge:'NM1, NF1', c:'n1', text:'<b>Nationale 1</b> : dernier niveau avant le monde professionnel.' },
+  { badge:'ÉLITE 2, LF2', c:'eli', text:'<b>Élite 2</b> chez les hommes, <b>Ligue féminine 2</b> chez les femmes.' },
+  { badge:'ÉLITE, LFB', c:'pro', text:'<b>Betclic Élite</b> chez les hommes, <b>Ligue féminine</b> chez les femmes : plus haut niveau français.' },
 ];
 function showCategoryLegend(){
   const rows = document.getElementById('legend-rows');
   rows.innerHTML = LEVEL_LEGEND.map(l=>`
     <div class="legend-row">
-      <div class="legend-badge ${l.cls?'lv-national '+l.cls:''}">${l.badge}</div>
+      <div class="legend-badge" style="border-left:5px solid ${LV_COLORS[l.c]}">${l.badge}</div>
       <div class="legend-text">${l.text}</div>
     </div>`).join('');
   document.getElementById('legend-backdrop').classList.add('show');
@@ -2384,7 +2317,6 @@ let renderedSpotIds = new Set();
 let renderedClubIds = new Set();
 
 let mapCategoryFilter = '';
-const MAP_QUICK_CATS = ['Tous','DEP M','DEP F','REG 2 M','REG 2 F','REG 1 M','REG 1 F','PRENAT M','PRENAT F','N3M','N3F','N2M','N2F','National'];
 
 /* Filtre par département sur la carte, choisi via le petit écran qui
    s'affiche juste après le choix d'une catégorie (Tous/Club/Beach/Street/
@@ -2393,28 +2325,23 @@ let mapDepFilter = '';
 
 function clubMatchesCategory(c, catFilter){
   if(!catFilter || catFilter==='Tous') return true;
-  const labels = pouleLabels(c.categories);
-  if(catFilter==='National') return labels.some(isNationalLabel);
-  /* Les poules « DEP » sans genre (ARG, ARH… du Val-d'Oise) apparaissent sous DEP M et DEP F. */
-  if((catFilter==='DEP M' || catFilter==='DEP F') && labels.includes('DEP')) return true;
-  return labels.includes(catFilter);
+  const cats = c.categories || [];
+  if(catFilter==='National') return cats.some(isNationalLabel);
+  return cats.some(l=> l === catFilter || (LEVELS[l] && LEVELS[l].f === catFilter));
 }
-
+/* Filtres rapides : seulement ceux qui ont au moins un club. */
+function quickCats(){ return QUICK_CATS.filter(k=> k === 'Tous' || clubs.some(c=> clubMatchesCategory(c, k))); }
 function quickCatDisplayLabel(k){
   if(k === 'National') return '🏆 National';
   if(k === 'PRO M') return '⭐ PRO M';
   if(k === 'PRO F') return '⭐ PRO F';
-  if(k === 'N3M') return 'N3 M';
-  if(k === 'N3F') return 'N3 F';
-  if(k === 'N2M') return 'N2 M';
-  if(k === 'N2F') return 'N2 F';
-  return k.replace('REGIONAL 1', 'REG 1').replace('REGIONAL 2', 'REG 2');
+  return k.replace('PRENAT', 'PRÉNAT').replace('REG', 'RÉG').replace('DEP', 'DÉP');
 }
 function renderMapCategoryRow(){
   const row = document.getElementById('map-category-row');
   row.style.display = activeFilter==='clubs' ? 'flex' : 'none';
   if(activeFilter!=='clubs') return;
-  row.innerHTML = `<button class="info-btn" id="legend-btn-map" style="margin-left:0;">?</button>` + MAP_QUICK_CATS.map(k=>{
+  row.innerHTML = `<button class="info-btn" id="legend-btn-map" style="margin-left:0;">?</button>` + quickCats().map(k=>{
     const active = k==='Tous' ? !mapCategoryFilter : mapCategoryFilter===k;
     return `<button class="quick-cat-chip ${active?'active':''}" data-mcat="${k}">${quickCatDisplayLabel(k)}</button>`;
   }).join('');
@@ -2614,7 +2541,7 @@ function openClubFullEdit(club, key){
     <label>Adresse du siège</label><input class="form-input" id="adm-c-address" maxlength="200" value="${esc(club.address||'')}">
     <label>Email</label><input class="form-input" id="adm-c-email" type="email" maxlength="110" value="${esc(club.contact_email||'')}">
     <label>Téléphone</label><input class="form-input" id="adm-c-phone" type="tel" maxlength="40" value="${esc(club.contact_phone||'')}">
-    <label>Codes des poules FFBB <span style="font-weight:400">(séparés par des virgules, ex : 3MA, RMB)</span></label>
+    <label>Niveaux <span style="font-weight:400">(codes séparés par des virgules, ex : NM3, RF2, PRM)</span></label>
     <input class="form-input" id="adm-c-cats" maxlength="300" value="${esc((club.categories||[]).join(', '))}">
     <label>Gymnases</label><div id="adm-gyms"></div>
     <button type="button" class="btn-ghost" id="adm-gym-add" style="width:100%;justify-content:center;margin-top:6px;"><i data-lucide="plus" width="15" height="15"></i> Ajouter un gymnase</button>
@@ -4208,34 +4135,18 @@ const DEPARTMENTS = [
   { code:'980', label:'980 · Nouvelle-Calédonie' },
   { code:'988', label:'988 · Wallis-et-Futuna' },
 ];
-const GENDERS = ['Tous','Masculin','Féminin','Mixte','Jeunes','Non renseigné'];
-/* ===================== NIVEAUX PRO ET ÉLITE (saison 2026/2027) =====================
-   Source : classements officiels FFBB (LNV : Ligue A M, Ligue A F, Ligue B M ;
-   FFBB : Élite M, Élite F poules A et B), rattachés par numéro de club. */
-const TOP_LEVELS = {};
-function applyTopLevels(){
-  const idx = {};
-  Object.entries(TOP_LEVELS).forEach(([code, ids])=> ids.forEach(id=>{ (idx[id] = idx[id] || []).push(code); }));
-  clubs.forEach(c=>{
-    /* Les étiquettes Élite des anciennes saisons sont remplacées par celles de 2026/2027. */
-    if(c.categories) c.categories = c.categories.filter(x=> x!=='ELM' && x!=='ELF');
-    const codes = idx[rawClubId(c)]; if(!codes) return;
-    c.categories = c.categories || [];
-    codes.forEach(code=>{ if(!c.categories.includes(code)) c.categories.unshift(code); });
-  });
+const GENDERS = ['Tous','Masculin','Féminin','Mixte','Non renseigné'];
+/* Niveaux relevés sur les sites des clubs et sur Wikipédia (data/niveaux.js, fait par tools/niveaux.py).
+   c.lv garde l'origine, affichée sur la fiche ; les équipes données par le club passent devant (applyClubDetail). */
+const LV_DATA = window.BS_NIVEAUX || { saison:'', maj:'', clubs:{}, championnats:[] };
+function splitTeams(list){
+  const a = list || [];
+  return { senior:a.filter(x=> LEVELS[x]), youth:a.filter(x=> /^U\d+[MFX]-[NRD]$/.test(x)) };
 }
-/* Niveaux vérifiés sur la page officielle FFBB du club pour la saison 2026/2027
-   (page officielle du club). Ils remplacent ceux de l'ancien annuaire,
-   qui datent de la saison précédente (montées et descentes non prises en compte). */
-const SEASON_LEVELS = {};
-const YOUTH_LEVELS = {};
-function applySeasonLevels(){
-  clubs.forEach(c=>{ const l = SEASON_LEVELS[rawClubId(c)]; if(l) c.categories = l.slice(); });
-}
-applySeasonLevels();
-applyTopLevels();
-/* Les catégories jeunes (U18) ne sont plus affichées. */
-clubs.forEach(c=>{ if(c.categories) c.categories = c.categories.filter(x=> pouleLabel(x) !== 'U18'); });
+clubs.forEach(c=>{
+  const l = LV_DATA.clubs[rawClubId(c)]; if(!l) return;
+  const t = splitTeams(l.n); c.categories = t.senior; c.youth = t.youth; c.lv = { src:l.src, ok:!!l.ok };
+});
 const QUICK_CATS = ['Tous','PRO M','PRO F','NM1','NF1','NM2','NF2','NM3','NF3','PRENAT M','PRENAT F','REG M','REG F','DEP M','DEP F','National'];
 let clubDepFilter = 'Tous';
 let clubGenderFilter = 'Tous';
@@ -4244,7 +4155,7 @@ let clubCategorySearch = '';
 
 function renderQuickCatRow(){
   const box = document.getElementById('quick-cat-row');
-  box.innerHTML = QUICK_CATS.map(k=>{
+  box.innerHTML = quickCats().map(k=>{
     const active = k==='Tous' ? !clubCategorySearch : clubCategorySearch===k;
     return `<button class="quick-cat-chip ${active?'active':''}" data-qcat="${k}">${quickCatDisplayLabel(k)}</button>`;
   }).join('');
@@ -4293,43 +4204,7 @@ function renderClubFilters(){
   renderQuickCatRow();
 }
 
-/* Déduit le(s) genre(s) d'un club à partir de ses codes de catégorie, en suivant
-   exactement les mêmes règles que celles utilisées pour afficher les badges
-   (DEP M/F, PRENAT M/F, REG 1/2 M/F, N3/N2 M/F, ELITE AVENIR M/F, ELF).
-   Pour les codes bruts non traduits, on retombe sur la présence de M/F dans le code. */
-function codeGenderLetters(code){
-  /* On part du libellé traduit : couvre aussi PGA/PGB (Grand Est), 8M1, M1O… */
-  const lbl = pouleLabel(code);
-  if(lbl !== code){
-    if(/M$/.test(lbl)) return ['M'];
-    if(/F$/.test(lbl)) return ['F'];
-    return [];
-  }
-  if(code === 'ARM') return ['M'];
-  if(code === 'ARF') return ['F'];
-  if(/^PM/.test(code)) return ['M'];
-  if(/^PF/.test(code)) return ['F'];
-  if(/^1M/.test(code)) return ['M'];
-  if(/^1F/.test(code)) return ['F'];
-  if(/^2M/.test(code)) return ['M'];
-  if(/^2F/.test(code)) return ['F'];
-  if(/^N3M/.test(code)) return ['M'];
-  if(/^N3F/.test(code)) return ['F'];
-  if(/^N2M/.test(code)) return ['M'];
-  if(/^N2F/.test(code)) return ['F'];
-  if(/^EAM/.test(code)) return ['M'];
-  if(/^EAF/.test(code)) return ['F'];
-  if(code === 'ELF') return ['F'];
-  const letters = [];
-  if(code.includes('F')) letters.push('F');
-  if(code.includes('M')) letters.push('M');
-  return letters;
-}
-function clubCategoryGenders(c){
-  const set = new Set();
-  (c.categories||[]).forEach(code=>{ codeGenderLetters(code).forEach(l=>set.add(l)); });
-  return set;
-}
+function clubCategoryGenders(c){ return new Set((c.categories || []).map(x=> catInfo(x).g).filter(Boolean)); }
 function clubMatchesGenderFilter(c, filterVal){
   if(filterVal === 'Tous') return true;
   const g = clubCategoryGenders(c);
@@ -4337,7 +4212,6 @@ function clubMatchesGenderFilter(c, filterVal){
   if(filterVal === 'Masculin') return g.has('M');
   if(filterVal === 'Féminin') return g.has('F');
   if(filterVal === 'Mixte') return g.has('M') && g.has('F');
-  if(filterVal === 'Jeunes') return hasCategories && g.size === 0;
   if(filterVal === 'Non renseigné') return !hasCategories;
   return true;
 }
@@ -4528,11 +4402,12 @@ function sortClubsNear(on){
     else { renderClubs(); showToast('Autorise la localisation pour voir les clubs proches', 'map-pin'); }
   });
 }
+function isLevelFilter(raw){ return QUICK_CATS.includes(raw) || !!LEVELS[raw]; }
 function clubMatchesText(c, raw){
   const q = norm(raw.trim());
   if(!q) return true;
   /* Chip de catégorie rapide -> correspondance exacte sur la catégorie. */
-  if(QUICK_CATS.includes(raw)) return clubMatchesCategory(c, raw);
+  if(isLevelFilter(raw)) return clubMatchesCategory(c, raw);
   const toks = searchTokens(raw);
   return acroHit(c, toks) || clubMatchesTokens(c, toks);
 }
@@ -4546,10 +4421,12 @@ let PILL_TIP_SESSION = false;
     if(n < 3 && localStorage.getItem('bs_pill_tip') !== 'off'){ document.body.classList.add('pill-pulse'); localStorage.setItem('bs_pill_visits', String(n + 1)); }
   }catch(e){}
 })();
+/* « à confirmer » : la page lue ne dit pas de quelle saison elle parle. */
+function lvDoubt(c){ return c.lv && !c.lv.ok && !c.lv.club && (c.categories || []).length ? '<span class="lv-q">à confirmer</span>' : ''; }
 function showPillTip(list){
   try{ if(localStorage.getItem('bs_pill_tip') === 'off') return; }catch(e){}
   if(PILL_TIP_SESSION || !list || list.querySelector('.pill-tip')) return;
-  const row = list.querySelector('.cat-row .cat-pill.cp-v'); if(!row) return;
+  const row = list.querySelector('.cat-row .cat-pill.cp-v.tap'); if(!row) return;
   const tip = document.createElement('div'); tip.className = 'pill-tip';
   tip.innerHTML = `<b>Touche un niveau pour voir le classement de l'équipe</b>
     <div class="pt-row"><label><input type="checkbox" id="pt-off"> Ne plus afficher</label><button type="button" id="pt-ok">Compris</button></div>`;
@@ -4584,7 +4461,7 @@ function renderClubs(keepPage){
     clubMatchesGenderFilter(c, clubGenderFilter) &&
     clubMatchesText(c, clubCategorySearch)
   );
-  if(clubCategorySearch && !QUICK_CATS.includes(clubCategorySearch)){
+  if(clubCategorySearch && !isLevelFilter(clubCategorySearch)){
     const st = searchTokens(clubCategorySearch);
     filtered = filtered.map((c,i)=>[c,i]).sort((a,b)=> (acroHit(b[0],st) - acroHit(a[0],st)) || (a[1]-b[1])).map(x=>x[0]);
   }
@@ -4606,7 +4483,8 @@ function renderClubs(keepPage){
       ? `Les clubs les plus proches de toi en premier · ${filtered.length} club${filtered.length>1?'s':''}`
       : (filtered.length === clubs.length
         ? `${clubs.length} clubs de basket · ${nDeps} départements · trouve ton équipe.`
-        : `${filtered.length} club${filtered.length>1?'s':''} sur ${clubs.length}`);
+        : `${filtered.length} club${filtered.length>1?'s':''} sur ${clubs.length}`) + (isLevelFilter(clubCategorySearch) || ['Masculin','Féminin','Mixte'].includes(clubGenderFilter)
+        ? ` · niveau connu pour ${clubs.filter(c=> (c.categories || []).length).length} clubs seulement` : '');
   }
   if(!filtered.length){
     list.innerHTML = `<div class="empty-state"><div class="icon-wrap"><i data-lucide="search-x" width="24" height="24"></i></div><div class="t">Aucun club trouvé</div>Essaie un autre filtre ou une autre catégorie.</div>`;
@@ -4636,7 +4514,7 @@ function renderClubs(keepPage){
         ${c.gender && c.gender!=='Non renseigné' ? `<div class="gender-pill">${c.gender}</div>` : ''}
         ${clubRecruitPill(c)}
       </div>
-      <div class="cat-row" data-club="${esc(c.id)}">${pouleLabels(c.categories).map(cat=> catPillHTML(cat)).join('')}</div>
+      <div class="cat-row" data-club="${esc(c.id)}">${pouleLabels(c.categories).map(cat=> catPillHTML(cat)).join('')}${lvDoubt(c)}</div>
       ${c.homeGym ? `<div class="practical-row" style="margin-top:12px;">
         <div class="line"><i data-lucide="building-2" width="13" height="13"></i>Salle : ${esc(c.homeGym.name)}, ${esc(c.homeGym.city)}${c.gymsList.length>1 ? ` <span style="color:var(--text-low)">(+${c.gymsList.length-1} autre${c.gymsList.length>2?'s':''} salle${c.gymsList.length>2?'s':''})</span>` : ''}</div>
       </div>` : ''}
@@ -4704,7 +4582,7 @@ function clubSheetHTML(club){
           </div>
           <button class="fav-btn ${isFav?'active':''}" id="sheet-fav-btn" aria-label="Favori"><i data-lucide="star" width="18" height="18" ${isFav?'fill="currentColor"':''}></i></button>
         </div>
-        ${cats.length ? `<div class="cat-row">${cats.map(cat=> catPillHTML(cat)).join('')}</div>` : ''}
+        ${cats.length ? `<div class="cat-row">${cats.map(cat=> catPillHTML(cat)).join('')}${lvDoubt(club)}</div>` : ''}
       </div>
 
       <div class="cs-acts">
@@ -4717,18 +4595,15 @@ function clubSheetHTML(club){
 
       <div class="cs-tabs" role="tablist">
         <button class="cs-tab" data-tab="m" role="tab" hidden>Matchs</button>
-        <button class="cs-tab" data-tab="e" role="tab" hidden>Équipes</button>
+        <button class="cs-tab" data-tab="e" role="tab">Équipes</button>
         <button class="cs-tab on" data-tab="i" role="tab">Infos</button>
         <button class="cs-tab" data-tab="g" role="tab">Salle</button>
       </div>
 
-      <div class="cs-pane" data-pane="m" hidden><button type="button" class="cs-bell" id="cs-bell"><i data-lucide="bell" width="15" height="15"></i><span>Me prévenir des matchs</span></button><div id="club-wk"><div class="cs-empty">Chargement des matchs…</div></div></div>
+      <div class="cs-pane" data-pane="m" hidden><div id="club-wk"><div class="cs-empty">Chargement des matchs…</div></div></div>
 
       <div class="cs-pane" data-pane="e" hidden><div id="club-teams">
-        <div class="cs-h">Catégories</div>
-        ${cats.length ? `<div class="cat-row" style="margin-top:0">${cats.map(cat=> catPillHTML(cat)).join('')}</div>` : '<div class="cs-empty">Catégories non renseignées.</div>'}
-      </div>
-      <a class="cs-link" href="${fedResultsUrl(club.id, true)}" target="_blank" rel="noopener">Tous les classements sur le site de la FFBB <i data-lucide="external-link" width="13" height="13"></i></a></div>
+      </div>${clubYouthHTML(club)}</div>
 
       <div class="cs-pane" data-pane="g" hidden id="cs-pane-gym">
         <div class="cs-h">${gyms.length ? gyms.length + ' salle' + (gyms.length>1?'s':'') : 'Salle'}</div>
@@ -4749,7 +4624,6 @@ function clubSheetHTML(club){
         ${club.contact_email || phone || site || insta ? `<div class="cs-note">${clubContactNote(club)}</div>` : ''}
         ${club.wiki && club.official_link ? info('external-link', club.srcLabel, 'Source de cette fiche', club.official_link) : ''}
         ${clubDetailsHTML(club)}
-        ${clubYouthHTML(club)}
         <div class="club-tourn-zone">${clubTournamentsHTML(club)}</div>
         <a class="legal-link" href="${contactLink('BasketSpot — correction ou retrait : ' + club.name + ' (' + club.id.replace('club_','') + ')')}">Une info erronée ? Vous êtes ce club ? Demander une correction ou un retrait</a>
       </div>
@@ -4768,17 +4642,29 @@ async function paintClubBanner(club){
   const b = document.getElementById('cs-banner');
   if(b && currentSheetClubId === club.id) b.style.setProperty('--cs-bg', c);
 }
-/* Onglet « Équipes » : chaque catégorie avec son classement actuel. */
-async function fillClubTeams(club){
+/* Onglet « Équipes » : chaque niveau connu, avec le classement quand ses résultats sont libres. */
+function lvSourceHTML(club){
+  const lv = club.lv; if(!lv) return '';
+  if(lv.club) return '<div class="cs-note">Équipes indiquées par le club.</div>';
+  const u = safeUrl(lv.src), wiki = /wikipedia\.org/.test(u);
+  const le = new Date(LV_DATA.maj + 'T12:00:00').toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
+  return `<div class="cs-note">Relevé le ${le} sur <a href="${esc(u)}" target="_blank" rel="noopener">${wiki ? 'Wikipédia' : 'le site du club'}</a>, saison ${lv.ok ? LV_DATA.saison : 'non précisée : à confirmer auprès du club'}. La liste peut être incomplète.</div>`;
+}
+function fillClubTeams(club){
   const box = document.getElementById('club-teams'); if(!box) return;
-  await loadStandingsMany([club]);
-  if(currentSheetClubId !== club.id || !document.body.contains(box)) return;
-  const ents = orderedEntries(club); if(!ents.length) return;
-  box.innerHTML = `<div class="cs-h">${ents.length} équipe${ents.length>1?'s':''} · classement actuel</div>` + ents.map((e, i)=>{
-    const r = (e.rows || []).find(x=> x[6]), nat = e.lv === 'NAT';
-    return `<button class="cs-row cs-team" data-i="${i}">${catPillHTML(entryShort(e), 'span')}<div class="cs-txt"><b>${esc(entryTitle(e))}</b><span>${r ? (r[0] === 1 ? '1er' : r[0] + 'e') + ' · ' + r[2] + ' pts' : 'Classement à venir'}</span></div><span class="cs-go"><i data-lucide="list-ordered" width="14" height="14"></i>Classement</span></button>`;
+  const ents = clubEntries(STANDINGS[rawClubId(club)]), cats = pouleLabels(club.categories);
+  const st = MY_CLAIMS[rawClubId(club)], edit = st === 'approved' || IS_ADMIN;
+  const rows = cats.map(code=>{
+    const e = ents.find(x=> x.label === code), r = e && e.rows.find(x=> x[6]);
+    const inner = `${catPillHTML(code, 'span')}<div class="cs-txt"><b>${esc(catInfo(code).n)}</b>${r ? `<span>${r[0] === 1 ? '1er' : r[0] + 'e'} · ${r[2]} pts</span>` : ''}</div>`;
+    return e ? `<button class="cs-row cs-team" data-code="${code}">${inner}<span class="cs-go"><i data-lucide="list-ordered" width="14" height="14"></i>Classement</span></button>` : `<div class="cs-row">${inner}</div>`;
   }).join('');
-  box.querySelectorAll('.cs-team').forEach(b=> b.addEventListener('click', ()=>{ const e = ents[+b.dataset.i]; openStanding(club, [e], entryTitle(e)); }));
+  box.innerHTML = `<div class="cs-h">Équipes seniors</div>${rows || '<div class="cs-empty">On ne connaît pas encore les niveaux de ce club.</div>'}${cats.length || (club.youth || []).length ? lvSourceHTML(club) : ''}
+    ${SB_ON && st !== 'pending' && (edit || !CLUB_DETAILS[club.id]) ? `<button class="club-manage-btn" id="club-teams-add">${edit ? 'Modifier les équipes' : 'Vous êtes du club ? Indiquez vos équipes'}</button>` : ''}`;
+  box.querySelectorAll('.cs-team').forEach(b=> b.addEventListener('click', ()=> openStanding(club, ents.filter(e=> e.label === b.dataset.code), catInfo(b.dataset.code).n)));
+  const add = document.getElementById('club-teams-add');
+  if(add) add.addEventListener('click', ()=>{ const x = document.getElementById(edit ? 'club-edit-btn' : 'club-claim-btn'); if(x) x.click(); });
+  const m = sheetEl.querySelector('.cs-tab[data-tab="m"]'); if(m) m.hidden = !ents.some(e=> (e.matchs || []).length);
   refreshIcons();
 }
 
@@ -4802,7 +4688,7 @@ function openClubFromMap(club, refresh){
   if(favBtn) favBtn.addEventListener('click', ()=> toggleFavorite(club.id));
   bindClubDetailsActions(club);
   bindClubTournaments(club);
-  currentSheetClubId = club.id; bindClubTabs(); paintClubBanner(club); bindClubStandings(club); fillClubWeekend(club); fillClubTeams(club); bindPushBell(club);
+  currentSheetClubId = club.id; bindClubTabs(); paintClubBanner(club); bindClubStandings(club); fillClubWeekend(club); fillClubTeams(club);
   bindAdminBar('club', club);
   addNearbyTransport(club);
 }
@@ -4831,7 +4717,6 @@ async function shareLink(title, text, lat, lon){
 let CLUB_DETAILS = {};      // 'club_<id>' -> fiche
 let MY_CLAIMS = {};         // '<id>' -> statut de ma demande
 let IS_ADMIN = false;
-/* Pages officielles FFBB du club (saison en cours, toutes les équipes, tous niveaux). */
 /* Liste des salles d'un club sans doublons : deux salles à la même position
    (ou même adresse) n'en font qu'une, avec le nom le plus complet. */
 function dedupeGyms(list){
@@ -4845,9 +4730,6 @@ function dedupeGyms(list){
     if(gymNameScore(g.name) > gymNameScore(prev.name)) seen.set(k, Object.assign({}, prev, { name:g.name, transport: prev.transport || g.transport }));
   });
   return Array.from(seen.values());
-}
-function fedResultsUrl(id, standings){
-  return 'https://competitions.ffbb.com/' + (standings ? 'planning_club_class.php' : 'planning_club.php') + '?cnclub=' + encodeURIComponent(String(id).replace('club_',''));
 }
 function rawClubId(club){ return String(club.id).replace('club_',''); }
 function safeUrl(u){ u = String(u||'').trim(); if(!u) return ''; if(!/^https?:\/\//i.test(u)) u = 'https://' + u; try{ const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; }catch(e){ return ''; } }
@@ -4886,7 +4768,7 @@ async function remindPendingClaims(){
 /* Logo, contact et gymnase donnés par le club : ils remplacent ceux de l'annuaire.
    Les valeurs d'origine restent dans c._base, pour revenir en arrière si le club les retire. */
 const CLUB_LOGO_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/]+=*$/;
-const CLUB_BASE_KEYS = ['logo','contact_email','contact_phone','contact_site','contact_insta','homeGym','gymsList','geo_key','latitude','longitude','geo_approx','geo_level','pinned'];
+const CLUB_BASE_KEYS = ['logo','contact_email','contact_phone','contact_site','contact_insta','homeGym','gymsList','geo_key','latitude','longitude','geo_approx','geo_level','pinned','categories','youth','lv'];
 function applyClubDetail(c, d){
   if(!c._base){ c._base = {}; CLUB_BASE_KEYS.forEach(k=>{ c._base[k] = c[k]; }); }
   Object.assign(c, c._base);
@@ -4895,6 +4777,7 @@ function applyClubDetail(c, d){
   if(d.contact_phone) c.contact_phone = d.contact_phone;
   if(d.website) c.contact_site = d.website;
   if(d.instagram) c.contact_insta = d.instagram;
+  if((d.teams || []).length){ const t = splitTeams(d.teams); c.categories = t.senior; c.youth = t.youth; c.lv = { club:true }; }
   if(d.gym_lat == null || !d.gym_name) return;
   const g = { name:d.gym_name, address:d.gym_address || '', postcode:d.gym_postcode || '', city:d.gym_city || c.city };
   const old = c._base.homeGym, oldKey = c._base.geo_key;
@@ -4915,7 +4798,7 @@ function applyClubDetails(){
   if(changed && typeof renderMarkers === 'function'){ try{ renderMarkers(); }catch(e){} }
 }
 /* Part de la fiche complétée par le club (pour l'encourager à tout remplir). */
-const CD_FIELDS = [['gym_name','Gymnase'],['logo','Logo'],['description','Présentation'],['schedule','Horaires'],['price','Tarif'],['age_groups','Catégories'],['contact_email','Email de contact'],['website','Site ou réseau social']];
+const CD_FIELDS = [['gym_name','Gymnase'],['logo','Logo'],['description','Présentation'],['schedule','Horaires'],['price','Tarif'],['age_groups','Catégories'],['teams','Équipes et niveaux'],['contact_email','Email de contact'],['website','Site ou réseau social']];
 function clubCompletion(d){
   d = d || {};
   const ok = CD_FIELDS.filter(([k])=> k==='website' ? (d.website||d.instagram||d.facebook) : d[k]);
@@ -4959,7 +4842,7 @@ function clubDetailsHTML(club){
   }
   else if(st === 'pending') html += `<div class="profile-note" style="margin-top:12px;text-align:center;">Ta demande est en cours de vérification (en général sous 48 h). Les infos envoyées s’afficheront ici une fois validées.</div>`;
   else if(!d) html += `<button class="club-manage-btn" id="club-claim-btn"><i data-lucide="badge-check" width="14" height="14" style="vertical-align:-2px"></i> Vous gérez ce club ? Complétez sa fiche gratuitement</button>
-    <div style="text-align:center;font-size:12px;color:var(--text-mid);margin-top:6px;">Gymnase, contact, logo, horaires : les joueurs vous trouvent plus facilement.</div>`;
+    <div style="text-align:center;font-size:12px;color:var(--text-mid);margin-top:6px;">Gymnase, équipes, contact, logo : les joueurs vous trouvent plus facilement.</div>`;
   else html += `<button class="club-manage-btn" id="club-claim-btn" style="opacity:.75">Vous faites partie du club ? Demandez l'accès</button>`;
   return html;
 }
@@ -5082,6 +4965,25 @@ function openClubForm(club){
     else openClaimForm(club);
   });
 }
+/* Équipes du club : niveaux seniors à cocher, un niveau par catégorie jeune. */
+const TEAM_YOUTH = ['U11','U13','U15','U18','U21'];
+function clubTeamsFieldHTML(club){
+  const own = [].concat(club.categories || [], club.youth || []);
+  const chips = g=> LEVEL_ORDER.filter(k=> LEVELS[k].g === g && (/\d$|^(BE|LFB|PN|PR)/.test(k) && !/^R[MF]1$/.test(k) || own.includes(k)))
+    .map(k=>`<label title="${esc(LEVELS[k].n)}"><input type="checkbox" value="${k}" ${own.includes(k) ? 'checked' : ''}>${{ BE:'Betclic Élite', E2:'Élite 2' }[k] || k}</label>`).join('');
+  const sel = (u, g)=>{ const cur = ['N','R','D'].find(n=> own.includes(u + g + '-' + n));
+    return `<select class="form-select" data-youth="${u + g}" aria-label="${u} ${g === 'M' ? 'garçons' : 'filles'}"><option value="">Aucune</option>${Object.entries(YOUTH_LEVEL).map(([n, l])=>`<option value="${n}" ${n === cur ? 'selected' : ''}>${l}</option>`).join('')}</select>`; };
+  return `<div id="tm-box"><label>Équipes et niveaux cette saison <span style="font-weight:400">(facultatif)</span></label>
+    <div class="tm-h">Seniors garçons</div><div class="tm-chips">${chips('M')}</div>
+    <div class="tm-h">Seniors filles</div><div class="tm-chips">${chips('F')}</div>
+    <div class="tm-h">Jeunes</div><div class="tm-youth"><span></span><b>Garçons</b><b>Filles</b>${TEAM_YOUTH.map(u=>`<b>${u}</b>${sel(u, 'M')}${sel(u, 'F')}`).join('')}</div></div>`;
+}
+function readClubTeams(){
+  const box = document.getElementById('tm-box');
+  const t = [...box.querySelectorAll('input:checked')].map(x=> x.value)
+    .concat([...box.querySelectorAll('[data-youth]')].filter(x=> x.value).map(x=> x.dataset.youth + '-' + x.value));
+  return t.length ? t : null;
+}
 function openClaimForm(club){
   openClubAdmin('Compléter ' + club.name, `
     <div class="profile-note">Envoie les infos de ton club : elles sont publiées dès que BasketSpot a vérifié que tu en fais partie. Tu pourras ensuite modifier la fiche quand tu veux. Seuls ton rôle et un moyen de vérifier sont obligatoires.</div>
@@ -5091,6 +4993,7 @@ function openClaimForm(club){
     <label>Site web</label><input class="form-input" id="cl-website" maxlength="200" value="${esc(club.contact_site||'')}">
     <label>Instagram</label><input class="form-input" id="cl-instagram" maxlength="200" value="${esc(club.contact_insta||'')}" placeholder="@monclub">
     <div class="cf-hint">Ces coordonnées seront visibles par tous : préfère celles du club à des coordonnées personnelles.</div>
+    ${clubTeamsFieldHTML(club)}
     ${clubLogoFieldHTML(club.logo, false)}
     <label>Ton rôle dans le club</label>
     <select class="form-select" id="claim-role"><option>Président(e)</option><option>Secrétaire</option><option>Entraîneur</option><option>Bénévole / autre</option></select>
@@ -5110,7 +5013,7 @@ function openClaimForm(club){
     try{ proposal = Object.assign({}, gym.read()); }catch(e){ err(e.message); return; }
     if(val('cl-contact_email') && !EMAIL_RE.test(val('cl-contact_email'))){ err('Adresse email invalide.'); return; }
     if(message.length < 5){ err('Explique en quelques mots comment vérifier.'); return; }
-    Object.assign(proposal, { contact_email:val('cl-contact_email'), contact_phone:val('cl-contact_phone'), website:safeUrl(val('cl-website')), instagram:instaUrl(val('cl-instagram')), logo });
+    Object.assign(proposal, { contact_email:val('cl-contact_email'), contact_phone:val('cl-contact_phone'), website:safeUrl(val('cl-website')), instagram:instaUrl(val('cl-instagram')), teams:readClubTeams(), logo });
     err(''); send.disabled = true;
     /* Après un refus, la nouvelle demande remplace l'ancienne. */
     if(MY_CLAIMS[id] === 'rejected') await sb.from('club_claims').delete().eq('club_id', id).eq('user_id', myUid);
@@ -5133,13 +5036,14 @@ function openEditForm(club){
     ${IS_ADMIN ? `<button type="button" class="btn-ghost" id="cd-adm-core" style="width:100%;justify-content:center;margin-top:8px;"><i data-lucide="shield-check" width="15" height="15"></i> Nom, adresse, contact, gymnases (admin)</button>` : ''}
     <div id="cd-missing" style="font-size:11.5px;color:var(--text-mid);min-height:14px;">${cp0.missing.length ? 'À compléter : ' + esc(cp0.missing.join(', ')) : 'Fiche complète'}</div>
     ${clubGymFieldsHTML(club)}
+    ${clubTeamsFieldHTML(club)}
     ${clubLogoFieldHTML(d.logo || club.logo, !!d.logo)}
     <label class="chk"><input type="checkbox" id="cd-recruiting" ${d.recruiting?'checked':''}> Le club recrute</label>
     <label>Précision sur le recrutement</label><input class="form-input" id="cd-recruiting_note" maxlength="150" value="${v('recruiting_note')}" placeholder="ex : on cherche des passeuses pour l'équipe R2 F">
     <label class="chk"><input type="checkbox" id="cd-trial" ${d.trial?'checked':''}> Séance d'essai gratuite</label>
     <label>Présentation</label><textarea id="cd-description" maxlength="600">${v('description')}</textarea>
     <label>Horaires d'entraînement</label><textarea id="cd-schedule" maxlength="800" placeholder="Lundi 20h-22h : seniors M&#10;Mercredi 18h-20h : jeunes">${v('schedule')}</textarea>
-    <label>Catégories d'âge</label><input class="form-input" id="cd-age_groups" maxlength="120" value="${v('age_groups')}" placeholder="M13 à seniors, loisirs">
+    <label>Catégories d'âge</label><input class="form-input" id="cd-age_groups" maxlength="120" value="${v('age_groups')}" placeholder="U13 à seniors, loisirs">
     <label>École de basket / baby basket <span style="font-weight:400">(facultatif)</span></label><input class="form-input" id="cd-ecole_basket" maxlength="150" value="${v('ecole_basket')}" placeholder="ex : mini-basket dès 5 ans le samedi 10h-11h">
     <label>Prix de la licence</label><input class="form-input" id="cd-price" maxlength="80" value="${v('price')}" placeholder="ex : 150 € / an">
     <label>Accès au gymnase, autres salles <span style="font-weight:400">(facultatif)</span></label><textarea id="cd-venue_note" maxlength="290" placeholder="ex : entrée par le parking ; le mercredi au gymnase Pasteur">${v('venue_note')}</textarea>
@@ -5154,7 +5058,7 @@ function openEditForm(club){
   { const ac = document.getElementById('cd-adm-core'); if(ac) ac.addEventListener('click', ()=>{ closeClubAdmin(); openClubFullEdit(club, club.id); }); }
   let newLogo = d.logo || null;
   const TXT = ['recruiting_note','description','schedule','age_groups','ecole_basket','price','venue_note','contact_email','contact_phone','website','instagram','facebook'];
-  const collect = ()=>{ const r = { logo:newLogo, gym_name:document.getElementById('gp-name').value.trim() }; TXT.forEach(k=>{ r[k] = document.getElementById('cd-'+k).value.trim() || null; }); return r; };
+  const collect = ()=>{ const r = { logo:newLogo, teams:readClubTeams(), gym_name:document.getElementById('gp-name').value.trim() }; TXT.forEach(k=>{ r[k] = document.getElementById('cd-'+k).value.trim() || null; }); return r; };
   const refreshPct = ()=>{ const cp = clubCompletion(collect());
     document.getElementById('cd-pct').textContent = cp.pct + ' %'; document.getElementById('cd-bar').style.width = cp.pct + '%';
     document.getElementById('cd-missing').textContent = cp.missing.length ? 'À compléter : ' + cp.missing.join(', ') : 'Fiche complète'; };
@@ -5204,6 +5108,7 @@ function claimProposalHTML(c){
     out.push(`<div><b>Gymnase :</b> ${esc(p.gym_name)}${p.gym_address ? ', ' + esc(p.gym_address) : ''} ${esc(p.gym_city||'')} · <a href="https://www.google.com/maps/search/?api=1&query=${+p.gym_lat},${+p.gym_lon}" target="_blank" rel="noopener">voir la position</a>${km != null ? ` (à ${km.toFixed(1).replace('.', ',')} km du point actuel)` : ''}</div>`);
   }
   [['contact_email','Email'],['contact_phone','Téléphone'],['website','Site'],['instagram','Instagram']].forEach(([k,l])=>{ if(p[k]) out.push(`<div style="overflow-wrap:anywhere"><b>${l} :</b> ${esc(p[k])}</div>`); });
+  if(Array.isArray(p.teams)) out.push(`<div><b>Équipes :</b> ${esc(p.teams.join(', '))}</div>`);
   if(p.logo && CLUB_LOGO_RE.test(p.logo)) out.push(`<img src="${p.logo}" alt="Logo proposé" style="width:64px;height:64px;border-radius:12px;border:1px solid var(--line);margin-top:6px;background:#fff;">`);
   return out.join('');
 }
@@ -5440,7 +5345,7 @@ async function openPushPicker(club, done){
   if(msg){ openClubAdmin('Notifications de match', `<div class="profile-note">${esc(msg)}</div>`); return; }
   await loadStandingsMany([club]);
   const ents = orderedEntries(club);
-  if(!ents.length){ openClubAdmin('Notifications de match', `<div class="profile-note">Aucune équipe de ${esc(club.name)} n'a de calendrier FFBB publié pour le moment.</div>`); return; }
+  if(!ents.length){ openClubAdmin('Notifications de match', `<div class="profile-note">Aucune équipe de ${esc(club.name)} n'a de calendrier publié pour le moment.</div>`); return; }
   const cur = pushFollowsOf(club), curK = new Set(cur.map(f=> f.k)), whole = cur.length && cur[0].whole;
   openClubAdmin('Me prévenir · ' + club.name, `
     <div class="profile-note">Rappel la veille à 18h et score final, pour les équipes choisies. Réglages dans Profil → Notifications de match.</div>
@@ -5455,7 +5360,7 @@ async function openPushPicker(club, done){
     const first = !PUSH.follows.length;
     PUSH.follows = PUSH.follows.filter(f=> f.cid !== club.id).concat(pick.map(e=> ({
       cid: club.id, club: rawClubId(club), name: club.name, whole: all.checked, k: entryKey(e),
-      codent: e.codent || (e.lv === 'NAT' ? 'ABCCS' : ''), poule: e.poule || e.code,
+      codent: e.codent || '', poule: e.poule || e.code,
       teams: [...new Set((e.rows || []).filter(r=> r[6]).map(r=> r[1]))], lab: entryShort(e) }))).slice(0, 60);
     const prev = PUSH.follows.slice();
     const sub = (!PUSH.follows.length && Notification.permission !== 'granted') ? true : await syncPush(true);
@@ -5756,66 +5661,51 @@ function bindClubTournaments(club){
 loadTournaments();
 
 /* ===================== CLASSEMENTS PAR CATÉGORIE =====================
-   Les classements FFBB de chaque club sont synchronisés chaque nuit (fonction sync-standings → table club_standings).
-   Sur la fiche club, chaque catégorie devient un bouton qui ouvre le classement de la poule. */
-const STANDINGS = {};
+   Championnats dont les résultats sont libres (data/niveaux.js). STANDINGS : id du club -> ses équipes classées,
+   chaque ligne [rang, équipe, points, joués, gagnés, perdus, équipe du club ?, id du club]. */
+const STANDINGS = {}, CHAMPS = {}, CHAMP_TEAMS = {};
 let currentSheetClubId = null;
-const LABEL_FULL = { 'PRO M':'Ligue pro masculine', 'PRO F':'Ligue pro féminine', 'ELITE M':'Élite masculine', 'ELITE F':'Élite féminine',
-  'ELITE AVENIR M':'Élite Avenir masculine', 'ELITE AVENIR F':'Élite Avenir féminine', 'N2M':'Nationale 2 masculine', 'N2F':'Nationale 2 féminine',
-  'N3M':'Nationale 3 masculine', 'N3F':'Nationale 3 féminine', 'PRENAT M':'Pré-nationale masculine', 'PRENAT F':'Pré-nationale féminine',
-  'REG 1 M':'Régionale 1 masculine', 'REG 1 F':'Régionale 1 féminine', 'REG 2 M':'Régionale 2 masculine', 'REG 2 F':'Régionale 2 féminine',
-  'REG M':'Régionale masculine', 'REG F':'Régionale féminine', 'DEP M':'Départementale masculine', 'DEP F':'Départementale féminine', 'DEP':'Départemental · loisir' };
-const normCat = l => String(l||'').replace(/^(N[23][MF]) [A-Z]$/, '$1');
-async function loadStandings(club){
-  const id = rawClubId(club);
-  if(STANDINGS[id] !== undefined) return STANDINGS[id];
-  if(!SB_ON) return null;
-  try{
-    const { data } = await sb.from('club_standings').select('data,updated_at').eq('club_id', id).maybeSingle();
-    STANDINGS[id] = data || null;
-  }catch(e){ STANDINGS[id] = null; }
-  return STANDINGS[id];
-}
-function pouleSub(e){
-  const p = /POULE\s+([A-Z0-9]+)/i.exec(e.name || ''); const parts = [];
-  if(p) parts.push('Poule ' + p[1].toUpperCase());
-  if(e.codent){ if(/^LI/.test(e.codent)) parts.push('Ligue régionale'); else if(/^PT|^CD/.test(e.codent)) parts.push('Comité départemental'); else if(/^ABCCS|^FF|^LNV/.test(e.codent)) parts.push('Championnat national'); }
-  return parts.join(' · ');
-}
+LV_DATA.championnats.forEach(ch=>{
+  const entry = id=> ({ label:ch.code, code:ch.code, codent:'BS', maj:ch.maj, source:ch.source, matchs:ch.matchs || [],
+    rows:ch.rows.map(r=> r.slice(0, 6).concat(!!id && r[6] === id, r[6])) });
+  CHAMPS[ch.code] = entry(null);
+  ch.rows.forEach(r=>{ CHAMP_TEAMS[r[1]] = r[6]; if(r[6]) (STANDINGS[r[6]] = STANDINGS[r[6]] || { data:[] }).data.push(entry(r[6])); });
+});
 function standingHTML(e, title){
-  const url = e.codent ? `https://competitions.ffbb.com/vbspo_calendrier.php?saison=2026/2027&codent=${encodeURIComponent(e.codent)}&poule=${encodeURIComponent(e.poule || e.code)}` : '';
-  const rows = (e.rows || []).map(r=>`<tr class="${r[6] ? 'me' : ''}"><td class="n">${r[0]}</td><td>${esc(r[1])}</td><td class="n"><b>${r[2]}</b></td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]}</td></tr>`).join('');
+  const rows = e.rows.map(r=>`<tr class="${r[6] ? 'me' : ''}"><td class="n">${r[0]}</td><td>${r[7] && !r[6] ? `<a class="rk-club" href="?club=${encodeURIComponent(r[7])}" data-rk-club="${esc(r[7])}">${esc(r[1])}</a>` : esc(r[1])}</td><td class="n"><b>${r[2]}</b></td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]}</td></tr>`).join('');
+  const le = new Date(e.maj + 'T12:00:00').toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
   return `<div class="rk-sec">
     <h3>${esc(title)}</h3>
-    <div class="rk-sub">${esc([pouleSub(e), 'saison 2026/2027'].filter(Boolean).join(' · '))}</div>
+    <div class="rk-sub">Saison ${esc(LV_DATA.saison)} · résultats au ${le}</div>
     <div class="rk-next"></div>
-    ${rows ? `<div class="rk-scroll"><table class="rk-table"><tr><th class="n">#</th><th>Équipe</th><th class="n">Pts</th><th class="n">J</th><th class="n">G</th><th class="n">P</th></tr>${rows}</table></div>` : `<div class="tourn-empty" style="padding:14px 4px;">Le classement n'est pas encore disponible pour cette poule.</div>`}
-    ${url ? `<a class="rk-link" href="${url}" target="_blank" rel="noopener">Classement complet et matchs de la poule <i data-lucide="external-link" width="13" height="13" style="vertical-align:-2px"></i></a>` : ''}
+    <div class="rk-scroll"><table class="rk-table"><tr><th class="n">#</th><th>Équipe</th><th class="n">Pts</th><th class="n">J</th><th class="n">G</th><th class="n">P</th></tr>${rows}</table></div>
+    <div class="rk-upd">Classement calculé par BasketSpot d'après les résultats publiés sur <a href="${esc(e.source)}" target="_blank" rel="noopener">Wikipédia</a> (licence CC BY-SA 4.0). Il peut différer du classement officiel, surtout à égalité de points.</div>
   </div>`;
 }
 function openStanding(club, entries, title, back){
-  /* Championnats nationaux (N2, N3, Élite) : la FFBB les range sous l'entité « ABCCS », absente du lien club. */
-  entries.forEach(e=>{ if(!e.codent && e.lv === 'NAT') e.codent = 'ABCCS'; });
-  const st = STANDINGS[rawClubId(club)];
-  const upd = st && st.updated_at ? new Date(st.updated_at).toLocaleDateString('fr-FR', { day:'numeric', month:'long' }) : '';
-  document.getElementById('rank-body').innerHTML = (back ? `<button class="rk-back" id="rk-back"><i data-lucide="chevron-left" width="16" height="16"></i>Catégories</button>` : '') + entries.map((e, i)=> standingHTML(e, entries.length > 1 ? title + ' · ' + (i + 1) : title)).join('') + `
-    <div class="rk-btns"><a class="submit-btn" href="https://competitions.ffbb.com/planning_club.php?cnclub=${encodeURIComponent(rawClubId(club))}" target="_blank" rel="noopener">Matchs du club</a></div>
-    <div class="rk-upd">Source FFBB${upd ? ' · mis à jour le ' + upd : ''}</div>`;
+  document.getElementById('rank-body').innerHTML = (back ? `<button class="rk-back" id="rk-back"><i data-lucide="chevron-left" width="16" height="16"></i>Retour</button>` : '') + entries.map(e=> standingHTML(e, title)).join('');
   document.getElementById('rank-backdrop').classList.add('show');
   const bk = document.getElementById('rk-back'); if(bk) bk.addEventListener('click', back);
+  document.querySelectorAll('#rank-body [data-rk-club]').forEach(a=> a.addEventListener('click', ev=>{
+    const c = clubs.find(x=> x.id === 'club_' + a.dataset.rkClub); if(!c) return;
+    ev.preventDefault(); closeStanding(); openClubFromMap(c);
+  }));
   document.querySelector('.rank-card').scrollTop = 0;
   refreshIcons(); trackEvent('results');
+  if(!club) return;
   const boxes = document.querySelectorAll('#rank-body .rk-next');
   entries.forEach((e, i)=> fillNextMatch(boxes[i], club, e));
 }
-/* ---- Prochain match (calendrier de la poule FFBB, via la fonction « next-match ») ---- */
-const POULE_CAL = {};
-function loadPouleCal(e){
-  const k = e.codent + '/' + (e.poule || e.code);
-  if(!POULE_CAL[k]) POULE_CAL[k] = fetch(`${SUPABASE_URL}/functions/v1/next-match?codent=${encodeURIComponent(e.codent)}&poule=${encodeURIComponent(e.poule || e.code)}`)
-    .then(r=> r.ok ? r.json() : { matches:[] }).then(j=> j.matches || []).catch(()=>{ delete POULE_CAL[k]; return []; });
-  return POULE_CAL[k];
+/* Bouton « Classements » de la page Clubs : tous les championnats disponibles. */
+function openChampionships(){
+  showClubPanel(`<div class="cp-head"><div style="min-width:0"><div class="cp-title">Classements</div><div class="cp-sub">Championnats dont les résultats sont libres d'accès</div></div></div>
+    ${Object.keys(CHAMPS).map(k=>`<button class="cp-row" data-ch="${k}"><span class="cp-name">${esc(catInfo(k).n)}</span><span class="cp-rk">${CHAMPS[k].rows.length} équipes</span><i data-lucide="chevron-right" width="16" height="16"></i></button>`).join('')}
+    <div class="cs-note" style="margin-top:12px">Les autres classements ne sont pas affichés : leurs résultats ne sont pas librement réutilisables.</div>`);
+  document.querySelectorAll('#rank-body [data-ch]').forEach(b=> b.addEventListener('click', ()=> openStanding(null, [CHAMPS[b.dataset.ch]], catInfo(b.dataset.ch).n, openChampionships)));
 }
+document.getElementById('champs-btn').addEventListener('click', openChampionships);
+/* ---- Prochain match : calendrier du championnat, quand la source le donne ---- */
+async function loadPouleCal(e){ return e.matchs || []; }
 const GYM_STOP = new Set(['gymnase','gymnas','gymn','gymnasium','gym','salle','salles','complexe','sportif','sportive','sport','sports','centre','halle','palais','omnisports','omnisport','cosec','espace','stade','des','de','du','la','le','les','et','d','l','municipal','municipale','multisports']);
 function gymTokens(n){ return norm(n).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w=> w.length >= 2 && !GYM_STOP.has(w)); }
 /* Retrouve la salle dans l'appli (nom proche, la plus près du club) pour un itinéraire précis. */
@@ -5903,6 +5793,8 @@ function teamIndex(){
   return TEAM_IDX = { full, acro, word };
 }
 function findTeamClub(team, ref){
+  /* Équipes des championnats publiés : le club est connu, on ne devine pas. */
+  if(team in CHAMP_TEAMS) return clubs.find(c=> c.id === 'club_' + CHAMP_TEAMS[team]) || null;
   const idx = teamIndex(), n = norm(team);
   const fullK = n.replace(/[^a-z0-9]/g, '');
   const baseK = n.replace(/\s*-?\s*\d+\s*$/, '').replace(/[^a-z0-9]/g, '');
@@ -5929,7 +5821,6 @@ function findTeamClub(team, ref){
 function todayISO(){ const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 /* Prochain match de l'équipe du club dans une poule (null si aucun). */
 async function findNextMatch(e){
-  if(!e.codent && e.lv === 'NAT') e.codent = 'ABCCS';
   if(!e.codent) return null;
   const own = new Set((e.rows || []).filter(r=> r[6]).map(r=> r[1]));
   if(!own.size) return null;
@@ -5952,7 +5843,6 @@ function matchDay(m, opts){ const d = new Date(m[1] + 'T12:00:00'); const t = d.
 function matchHour(m){ return m[2] ? m[2].replace(':', 'h') : ''; }
 async function fillNextMatch(box, club, e){
   if(!box) return;
-  if(!e.codent && e.lv === 'NAT') e.codent = 'ABCCS';
   if(!e.codent || !(e.rows || []).some(r=> r[6])) return;
   box.innerHTML = '<div class="nx-load">Recherche du prochain match…</div>';
   const tm = await teamMatches(e);
@@ -6003,7 +5893,7 @@ async function loadClubTeams(){
 }
 function saveClubTeams(){ try{ window.storage.set(TEAMS_KEY, JSON.stringify(CLUB_TEAMS), false); }catch(e){} renderHomeWeekend(); }
 function teamPrefs(clubId){ return CLUB_TEAMS[clubId] || (CLUB_TEAMS[clubId] = { order:[], fav:[] }); }
-function entryKey(e){ return (e.codent || (e.lv === 'NAT' ? 'ABCCS' : '')) + '/' + (e.poule || e.code); }
+function entryKey(e){ return (e.codent || '') + '/' + (e.poule || e.code); }
 function isFavTeam(clubId, key){ return !!(CLUB_TEAMS[clubId] && CLUB_TEAMS[clubId].fav.includes(key)); }
 /* Catégories du club dans l'ordre choisi (ordre perso d'abord, puis seniors, puis jeunes). */
 function orderedEntries(club){
@@ -6011,40 +5901,20 @@ function orderedEntries(club){
   const pos = e=>{ const i = ord.indexOf(entryKey(e)); return i < 0 ? 1e6 : i; };
   return list.map((e, i)=> ({ e, i })).sort((a, b)=> pos(a.e) - pos(b.e) || a.i - b.i).map(x=> x.e);
 }
-function entryShort(e){
-  if(e.label) return e.label.replace(/^(N[23]|ELITE AVENIR|ELITE)\s?([MF])$/, '$1 $2');
-  const m = /^M(\d+)([FMX]?)/.exec(e.youth || ''); return m ? 'M' + m[1] + (m[2] ? ' ' + m[2] : '') : (e.code || '');
-}
-function entryTitle(e){
-  if(e.label) return LABEL_FULL[e.label] || entryShort(e);
-  const m = /^M(\d+)([FMX]?)/.exec(e.youth || ''); if(!m) return e.name || e.code;
-  return 'M' + m[1] + ({ F:' filles', M:' garçons', X:' mixte' }[m[2]] || '');
-}
+/* Équipes dont on connaît le calendrier. */
+function matchEntries(club){ return orderedEntries(club).filter(e=> e.matchs.length); }
+function entryShort(e){ const i = catInfo(e.label); return i.t + (i.g && !/^(BE|LFB|E2|LF2|N)/.test(e.label) ? ' ' + i.g : ''); }
+function entryTitle(e){ return catInfo(e.label).n || e.label; }
 /* Catégories « suivables » d'un club : seniors puis jeunes, une par poule. */
-function clubEntries(st){
-  if(!st || !Array.isArray(st.data)) return [];
-  const seen = new Set(), out = [];
-  st.data.filter(e=> (e.label || e.youth) && (e.rows || []).some(r=> r[6])).forEach(e=>{ const k = entryKey(e); if(!seen.has(k)){ seen.add(k); out.push(e); } });
-  const yo = e=> e.label ? 0 : 1, ag = e=>{ const m = /^M(\d+)/.exec(e.youth || ''); return m ? -+m[1] : 0; };
-  return out.sort((a, b)=> yo(a) - yo(b) || ag(a) - ag(b));
-}
-async function loadStandingsMany(list){
-  if(!SB_ON) return;
-  const need = [...new Set(list.map(rawClubId))].filter(id=> STANDINGS[id] === undefined);
-  if(!need.length) return;
-  try{
-    const { data } = await sb.from('club_standings').select('club_id,data,updated_at').in('club_id', need);
-    need.forEach(id=>{ STANDINGS[id] = null; });
-    (data || []).forEach(d=>{ STANDINGS[d.club_id] = { data: d.data, updated_at: d.updated_at }; });
-  }catch(e){}
-}
+function clubEntries(st){ return st ? st.data.slice().sort((a, b)=> levelRank(a.label) - levelRank(b.label)) : []; }
+async function loadStandingsMany(){}
 /* ---- Accueil : « Le week-end club » (le prochain match en grand + la suite) ---- */
 let weekendToken = 0, weekendOpen = !!(window.matchMedia && window.matchMedia('(min-width:1024px)').matches), weekendTip = false;
 function wkHead(toggle){
   return `<div class="wk-head"><div class="home-sec-title">Le week-end club</div>
     <button class="wk-info" id="wk-info" aria-label="C'est quoi « Le week-end club » ?"><i data-lucide="info" width="16" height="16"></i></button>
     ${toggle ? `<button class="wk-tog" id="wk-tog" aria-expanded="${weekendOpen}" aria-label="${weekendOpen ? 'Masquer' : 'Afficher'} les matchs"><i data-lucide="chevron-down" width="20" height="20"></i></button>` : ''}</div>
-    ${weekendTip ? `<div class="wk-tip">Les prochains matchs des équipes que tu suis, réunis au même endroit : date, heure, adversaire, classement et itinéraire vers le gymnase. Pour chaque club favori, ce sont les catégories marquées ★ dans « Matchs » (sinon la première de la liste). Les matchs viennent du calendrier officiel de la FFBB.</div>` : ''}`;
+    ${weekendTip ? `<div class="wk-tip">Les prochains matchs des équipes que tu suis, réunis au même endroit : date, heure, adversaire, classement et itinéraire vers le gymnase. Pour chaque club favori, ce sont les catégories marquées ★ dans « Matchs » (sinon la première de la liste). Seuls les championnats dont le calendrier est libre d’accès sont suivis (source : Wikipédia).</div>` : ''}`;
 }
 function wkBind(box){
   const i = box.querySelector('#wk-info'); if(i) i.addEventListener('click', ()=>{ weekendTip = !weekendTip; renderHomeWeekend(); });
@@ -6061,13 +5931,12 @@ async function renderHomeWeekend(){
   if(tok !== weekendToken) return;
   const fol = [];
   favClubs.forEach(club=>{
-    const ents = orderedEntries(club); if(!ents.length) return;
+    const ents = matchEntries(club); if(!ents.length) return;
     const favs = ents.filter(e=> isFavTeam(club.id, entryKey(e)));
     (favs.length ? favs : ents.slice(0, 1)).forEach(e=> fol.push({ club, e }));
   });
   if(!fol.length){
-    box.innerHTML = favClubs.length ? `${wkHead(false)}<div class="home-empty" style="margin:0 18px;"><b>Pas encore de matchs</b>Les matchs de tes clubs favoris apparaîtront ici dès que la FFBB publie leur calendrier.</div>` : '';
-    wkBind(box); return;
+    box.innerHTML = ''; return;
   }
   if(!box.innerHTML){ box.innerHTML = `${wkHead(false)}<div class="home-empty" style="margin:0 18px;">Chargement des matchs…</div>`; wkBind(box); }
   const items = (await Promise.all(fol.map(async x=>{
@@ -6105,64 +5974,34 @@ async function renderHomeWeekend(){
 function closeStanding(){ document.getElementById('rank-backdrop').classList.remove('show'); }
 document.getElementById('rank-backdrop').addEventListener('click', e=>{ if(e.target.id === 'rank-backdrop') closeStanding(); });
 document.getElementById('rank-close').addEventListener('click', closeStanding);
-/* Rend cliquables les pastilles de catégorie qui ont un classement (fiche club, fiche salle, liste des clubs). */
+/* Rend cliquables les pastilles de niveau qui ont un classement (fiche club, liste des clubs). */
 function bindStandingPills(root, club, st){
   root.querySelectorAll('.cat-pill:not(.tap)').forEach(p=>{
-    const lab = normCat(p.dataset.cat || p.textContent.trim());
-    const list = st.data.filter(e=> e.label && e.label === lab);
+    const lab = p.dataset.cat, list = st.data.filter(e=> e.label === lab);
     if(!list.length) return;
     p.classList.add('tap'); p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0');
-    const go = (ev)=>{ ev.stopPropagation(); openStanding(club, list, LABEL_FULL[lab] || lab); };
+    const go = (ev)=>{ ev.stopPropagation(); openStanding(club, list, catInfo(lab).n); };
     p.addEventListener('click', go); p.addEventListener('keydown', ev=>{ if(ev.key === 'Enter') go(ev); });
   });
 }
-async function bindClubStandings(club){
-  const st = await loadStandings(club);
-  if(!st || !Array.isArray(st.data) || !st.data.length) return;
-  /* La fiche a pu changer pendant le chargement. */
-  if(currentSheetClubId !== club.id || !sheetEl.classList.contains('show')) return;
-  sheetEl.querySelectorAll('.cat-row').forEach(r=> bindStandingPills(r, club, st));
-  sheetEl.querySelectorAll('.club-youth .yc-t[data-ycode]').forEach(row=>{
-    const code = row.dataset.ycode; const list = st.data.filter(e=> e.youth && (e.youth === code || (code.endsWith('X') && e.youth.startsWith(code.slice(0, -1)))));
-    if(!list.length) return;
-    row.classList.add('tap');
-    row.addEventListener('click', ()=> openStanding(club, list, row.dataset.ytitle));
-  });
+function bindClubStandings(club){
+  const st = STANDINGS[rawClubId(club)];
+  if(st) sheetEl.querySelectorAll('.cat-row').forEach(r=> bindStandingPills(r, club, st));
 }
-/* Liste des clubs : un seul appel pour tous les clubs affichés. */
-async function bindListStandings(listEl, visible){
-  if(!SB_ON) return;
-  const need = visible.map(rawClubId).filter(id=> STANDINGS[id] === undefined);
-  if(need.length){
-    try{
-      const { data } = await sb.from('club_standings').select('club_id,data,updated_at').in('club_id', need);
-      need.forEach(id=>{ STANDINGS[id] = null; });
-      (data || []).forEach(d=>{ STANDINGS[d.club_id] = { data: d.data, updated_at: d.updated_at }; });
-    }catch(e){ return; }
-  }
+function bindListStandings(listEl, visible){
   listEl.querySelectorAll('.cat-row[data-club]').forEach(r=>{
-    const club = visible.find(c=> c.id === r.dataset.club); if(!club) return;
-    const st = STANDINGS[rawClubId(club)];
-    if(st && Array.isArray(st.data) && st.data.length) bindStandingPills(r, club, st);
+    const club = visible.find(c=> c.id === r.dataset.club), st = club && STANDINGS[rawClubId(club)];
+    if(st) bindStandingPills(r, club, st);
   });
 }
-
-function entryLevel(e){
-  const l = e.label || '';
-  if(l){
-    if(/^PRO/.test(l)) return 0; if(/^ELITE AVENIR/.test(l)) return 2; if(/^ELITE/.test(l)) return 1;
-    if(/^N2/.test(l)) return 3; if(/^N3/.test(l)) return 4; if(/^PRENAT/.test(l)) return 5;
-    if(/^REG 1/.test(l)) return 6; if(/^REG 2/.test(l)) return 7; if(/^REG/.test(l)) return 8; return 9;
-  }
-  const m = /^M(\d+)/.exec(e.youth || ''); return 10 + (m ? 30 - +m[1] : 30);
-}
+function entryLevel(e){ return levelRank(e.label); }
 /* ---- Fiche club : bloc repliable « Matchs du week-end » (matchs des 7 prochains jours, style affiche) ---- */
 async function fillClubWeekend(club){
   const box = document.getElementById('club-wk'); if(!box) return;
   await loadStandingsMany([club]);
   if(currentSheetClubId !== club.id || !document.body.contains(box)) return;
-  const none = ()=>{ box.innerHTML = `<div class="cs-empty">Aucun match à venir publié par la FFBB pour le moment.</div><a class="cs-link" href="${fedResultsUrl(club.id, false)}" target="_blank" rel="noopener">Calendrier du club sur le site de la FFBB <i data-lucide="external-link" width="13" height="13"></i></a>`; refreshIcons(); };
-  const ents = orderedEntries(club); if(!ents.length){ none(); return; }
+  const none = ()=>{ box.innerHTML = `<div class="cs-empty">Aucun match à venir connu pour le moment.</div>`; refreshIcons(); };
+  const ents = matchEntries(club); if(!ents.length){ none(); return; }
   const items = (await Promise.all(ents.map(async e=>{ const nm = await findNextMatch(e); return nm ? { e, nm } : null; })))
     .filter(Boolean).sort((a, b)=> (a.nm.m[1] + a.nm.m[2]).localeCompare(b.nm.m[1] + b.nm.m[2]));
   if(currentSheetClubId !== club.id || !document.body.contains(box)) return;
@@ -6206,20 +6045,21 @@ async function openClubCats(club){
   await loadStandingsMany([club]);
   const ents = orderedEntries(club);
   if(!ents.length){
-    showClubPanel(clubPanelHead(club, 'Classements · ' + club.name, 'Aucun classement publié pour le moment') + `<a class="rk-link" href="${fedResultsUrl(club.id, true)}" target="_blank" rel="noopener">Voir sur le site de la FFBB <i data-lucide="external-link" width="13" height="13" style="vertical-align:-2px"></i></a>`);
+    const cats = pouleLabels(club.categories);
+    showClubPanel(clubPanelHead(club, club.name, cats.length ? 'Niveaux connus' : 'Niveaux pas encore connus')
+      + (cats.length ? `<div class="cat-row">${cats.map(c=> catPillHTML(c)).join('')}${lvDoubt(club)}</div>` : '')
+      + '<div class="cs-note" style="margin-top:12px">Pas de classement librement réutilisable pour ce club.</div>');
     return;
   }
   const row = (e, i)=>{ const r = (e.rows || []).find(x=> x[6]);
     return `<button class="cp-row" data-i="${i}"><span class="cp-name">${isFavTeam(club.id, entryKey(e)) ? '<span class="cp-star">★</span>' : ''}${esc(entryTitle(e))}</span><span class="cp-rk">${r ? (r[0] === 1 ? '1er' : r[0] + 'e') + ' · ' + r[2] + ' pts' : ''}</span><i data-lucide="chevron-right" width="16" height="16"></i></button>`; };
   const sen = ents.map((e, i)=> e.label ? row(e, i) : '').join(''), jeu = ents.map((e, i)=> e.label ? '' : row(e, i)).join('');
   showClubPanel(clubPanelHead(club, 'Classements · ' + club.name, 'Choisis une catégorie')
-    + (sen ? `<div class="cp-sec">Seniors</div>${sen}` : '') + (jeu ? `<div class="cp-sec">Jeunes</div>${jeu}` : '')
-    + `<a class="rk-link" href="${fedResultsUrl(club.id, true)}" target="_blank" rel="noopener">Voir sur le site de la FFBB <i data-lucide="external-link" width="13" height="13" style="vertical-align:-2px"></i></a>`);
+    + (sen ? `<div class="cp-sec">Seniors</div>${sen}` : '') + (jeu ? `<div class="cp-sec">Jeunes</div>${jeu}` : ''));
   document.querySelectorAll('#rank-body .cp-row').forEach(b=> b.addEventListener('click', ()=>{ const e = ents[+b.dataset.i]; openStanding(club, [e], entryTitle(e), ()=> openClubCats(club)); }));
 }
 /* Tous les matchs (joués et à venir) de l'équipe du club dans la poule, du plus ancien au plus récent. */
 async function teamMatches(e){
-  if(!e.codent && e.lv === 'NAT') e.codent = 'ABCCS';
   const own = new Set((e.rows || []).filter(r=> r[6]).map(r=> r[1]));
   if(!e.codent || !own.size) return { list:[], own, start:-1 };
   const list = (await loadPouleCal(e)).filter(x=> own.has(x[3]) || own.has(x[4])).sort((a, b)=> (a[1] + a[2]).localeCompare(b[1] + b[2]));
@@ -6228,7 +6068,7 @@ async function teamMatches(e){
   return { list, own, start };
 }
 function matchCardBody(club, e, tm, idx){
-  const m = tm.list[idx]; if(!m) return `<div class="mc-empty">Calendrier pas encore publié par la FFBB.</div>`;
+  const m = tm.list[idx]; if(!m) return `<div class="mc-empty">Calendrier non disponible.</div>`;
   const home = tm.own.has(m[3]), opp = home ? m[4] : m[3], oc = findTeamClub(opp, club), played = !!m[6];
   const nextIdx = tm.list.findIndex(x=> !x[6] && x[1] >= todayISO());
   const tag = played ? (idx === nextIdx - 1 || (nextIdx < 0 && idx === tm.list.length - 1) ? 'Dernier match' : 'Match joué') : (idx === nextIdx ? 'Prochain match' : 'Match à venir');
@@ -6249,15 +6089,14 @@ function matchCardBody(club, e, tm, idx){
 async function openClubMatches(club){
   showClubPanel(clubPanelHead(club, 'Matchs · ' + club.name, 'Chargement…'));
   await loadStandingsMany([club]);
-  const ents = orderedEntries(club);
-  if(!ents.length){ showClubPanel(clubPanelHead(club, 'Matchs · ' + club.name, 'Aucun match publié pour le moment') + `<a class="rk-link" href="${fedResultsUrl(club.id, false)}" target="_blank" rel="noopener">Voir sur le site de la FFBB <i data-lucide="external-link" width="13" height="13" style="vertical-align:-2px"></i></a>`); return; }
+  const ents = matchEntries(club);
+  if(!ents.length){ showClubPanel(clubPanelHead(club, 'Matchs · ' + club.name, 'Pas de calendrier librement réutilisable pour ce club')); return; }
   showClubPanel(clubPanelHead(club, 'Matchs · ' + club.name, 'Glisse ⋮⋮ pour mettre ta catégorie favorite en haut, ★ pour l’afficher dans « Le week-end club »')
     + `<div class="mc-list">${ents.map(e=>{ const k = entryKey(e), fav = isFavTeam(club.id, k);
       return `<div class="mc-card" data-key="${esc(k)}"><button class="mc-nav prev" aria-label="Match précédent"><i data-lucide="chevron-left" width="20" height="20"></i></button>
         <div class="mc-main"><div class="mc-top"><button class="mc-cat ${fav ? 'on' : ''}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Mettre en favori'}"><span class="mc-st">${fav ? '★' : '☆'}</span> ${esc(entryShort(e))}</button><button class="mc-rank">Classement ›</button></div><div class="mc-body"><div class="mc-empty">Chargement…</div></div></div>
         <button class="mc-nav next" aria-label="Match suivant"><i data-lucide="chevron-right" width="20" height="20"></i></button>
-        <span class="mc-grip" aria-label="Déplacer"><i data-lucide="grip-vertical" width="18" height="18"></i></span></div>`; }).join('')}</div>
-      <a class="rk-link" href="${fedResultsUrl(club.id, false)}" target="_blank" rel="noopener">Tous les matchs sur le site de la FFBB <i data-lucide="external-link" width="13" height="13" style="vertical-align:-2px"></i></a>`);
+        <span class="mc-grip" aria-label="Déplacer"><i data-lucide="grip-vertical" width="18" height="18"></i></span></div>`; }).join('')}</div>`);
   const list = document.querySelector('#rank-body .mc-list');
   const saveOrder = ()=>{ teamPrefs(club.id).order = [...list.querySelectorAll('.mc-card')].map(c=> c.dataset.key); saveClubTeams(); };
   list.querySelectorAll('.mc-card').forEach(card=>{
@@ -6283,27 +6122,26 @@ async function openClubMatches(club){
 }
 
 /* ===================== JEUNES =====================
-   Équipes jeunes engagées en championnat FFBB 2026/2027 (pages « planning club » de la FFBB).
-   Format : "M15F-D4" = catégorie M15, F/M/X (filles, garçons, mixte), niveau N/C/R/D (national, coupe de France,
-   régional, départemental), 4 = 4x4. */
+   Équipes jeunes indiquées par les clubs ou lues sur leur site (c.youth).
+   Format : « U15F-D » = catégorie U15, F/M/X (filles, garçons, mixte), niveau N/R/D (national, régional, départemental). */
 const YOUTH_SEASON = '2026/2027';
-const YOUTH_CATS = ['M7','M9','M11','M13','M15','M18','M21'];
-const YOUTH_CAT_LABEL = { M7:'Baby / M7', M9:'M9', M11:'M11', M13:'M13', M15:'M15', M18:'M18', M21:'M21' };
-/* Catégories d'âge FFBB 2026/2027 (année de naissance). */
+const YOUTH_CATS = ['U7','U9','U11','U13','U15','U18','U21'];
+const YOUTH_CAT_LABEL = { U7:'Baby / U7', U9:'U9', U11:'U11', U13:'U13', U15:'U15', U18:'U18', U21:'U21' };
+/* Catégories d'âge 2026/2027 (année de naissance). */
 function catFromYear(y){
   y = +y; if(!y) return null;
-  if(y >= 2020) return 'M7'; if(y >= 2018) return 'M9'; if(y >= 2016) return 'M11';
-  if(y >= 2014) return 'M13'; if(y >= 2012) return 'M15'; if(y >= 2009) return 'M18'; if(y >= 2006) return 'M21';
+  if(y >= 2020) return 'U7'; if(y >= 2018) return 'U9'; if(y >= 2016) return 'U11';
+  if(y >= 2014) return 'U13'; if(y >= 2012) return 'U15'; if(y >= 2009) return 'U18'; if(y >= 2006) return 'U21';
   return 'SEN';
 }
-const CAT_YEARS = { M7:'2020 et après', M9:'2018-2019', M11:'2016-2017', M13:'2014-2015', M15:'2012-2013', M18:'2009-2011', M21:'2006-2008' };
-const YOUTH_LEVEL = { N:'National', C:'Coupe de France', R:'Régional', D:'Départemental' };
+const CAT_YEARS = { U7:'2020 et après', U9:'2018-2019', U11:'2016-2017', U13:'2014-2015', U15:'2012-2013', U18:'2009-2011', U21:'2006-2008' };
+const YOUTH_LEVEL = { N:'National', R:'Régional', D:'Départemental' };
 function parseYouth(code){
-  const m = /^(M\d+)([FMX])-([NCRD])(4?)$/.exec(code); if(!m) return null;
-  return { cat:m[1], g:m[2], level:YOUTH_LEVEL[m[3]], f4:!!m[4] };
+  const m = /^(U\d+)([FMX])-([NRD])$/.exec(code); if(!m) return null;
+  return { cat:m[1], g:m[2], level:YOUTH_LEVEL[m[3]] };
 }
-function clubYouth(club){ return (YOUTH_LEVELS[rawClubId(club)] || []).map(parseYouth).filter(Boolean); }
-function youthTeamLabel(t){ return t.level + (t.f4 ? ' · 4x4' : ''); }
+function clubYouth(club){ return (club.youth || []).map(parseYouth).filter(Boolean); }
+function youthTeamLabel(t){ return t.level; }
 function clubYouthHTML(club){
   const T = clubYouth(club); const d = CLUB_DETAILS[club.id] || {};
   if(!T.length && !d.ecole_basket) return '';
@@ -6313,24 +6151,24 @@ function clubYouthHTML(club){
     <div class="module-title"><i data-lucide="sprout" width="14" height="14"></i> Équipes jeunes ${YOUTH_SEASON}</div>
     ${d.ecole_basket ? `<div class="yc-school"><i data-lucide="baby" width="14" height="14"></i><span><b>École de basket :</b> ${esc(d.ecole_basket)}</span></div>` : ''}
     ${T.length ? `<div class="yc-cols">${col('Garçons', M)}${col('Filles', F)}${col('Mixte', X)}</div>
-    <div class="yc-note">Équipes engagées en championnat FFBB. M13 = moins de 13 ans, M15 = moins de 15 ans…</div>` : ''}
+    <div class="yc-note">U13 = moins de 13 ans, U15 = moins de 15 ans…</div>` : ''}
   </div>`;
 }
 let youthCat = null, youthYear = '', youthG = 'tous', youthDep = '', youthNear = false, youthLimit = 30;
 let youthFallback = false;
 function youthMatches(club){
   const T = clubYouth(club); if(!youthCat) return T.filter(t=> youthG==='tous' || t.g==='X' || t.g===youthG);
-  let cats = youthFallback ? ['M11','M13'] : [youthCat];
+  let cats = youthFallback ? ['U11','U13'] : [youthCat];
   return T.filter(t=> cats.includes(t.cat) && (youthG==='tous' || t.g==='X' || t.g===youthG));
 }
 function youthResults(){
   youthFallback = false;
   let r = youthResultsRaw();
-  if(!r.length && youthCat && ['M7','M9','M11'].includes(youthCat)){ youthFallback = true; r = youthResultsRaw(); }
+  if(!r.length && youthCat && ['U7','U9','U11'].includes(youthCat)){ youthFallback = true; r = youthResultsRaw(); }
   return r;
 }
 function youthResultsRaw(){
-  const young = youthCat && ['M7','M9','M11'].includes(youthCat);
+  const young = youthCat && ['U7','U9','U11'].includes(youthCat);
   let list = clubs.filter(c=> c.latitude != null || c.dep).map(c=>{
     let teams = youthMatches(c);
     const d = CLUB_DETAILS[c.id] || {};
@@ -6348,13 +6186,13 @@ function youthResultsRaw(){
 }
 function renderYouthResults(){
   const box = document.getElementById('youth-results'); if(!box) return;
-  const young = youthCat && ['M7','M9','M11'].includes(youthCat);
+  const young = youthCat && ['U7','U9','U11'].includes(youthCat);
   if(!youthDep && !(youthNear && USER_POS)){
     box.innerHTML = `<div class="tourn-empty">Choisis un département ou touche « Près de moi » pour voir les clubs.</div>`; return;
   }
   const list = youthResults();
   const yearInfo = youthYear ? `<div class="yr-cat">Né(e) en ${esc(youthYear)} : catégorie <b>${esc(YOUTH_CAT_LABEL[youthCat] || 'senior')}</b> cette saison.</div>` : '';
-  const youngNote = young ? `<div class="yr-cat">${youthFallback ? `Pas d'équipe ${esc(YOUTH_CAT_LABEL[youthCat])} en championnat ici. Voici les clubs qui ont des <b>M11 ou M13</b> : ils ont souvent une <b>école de basket</b> pour les plus petits, contacte-les.` : `Pour les plus jeunes, beaucoup de clubs ont une <b>école de basket</b> sans équipe en championnat : contacte aussi les clubs qui ont des M13 près de chez toi.`}</div>` : '';
+  const youngNote = young ? `<div class="yr-cat">${youthFallback ? `Pas d'équipe ${esc(YOUTH_CAT_LABEL[youthCat])} en championnat ici. Voici les clubs qui ont des <b>U11 ou U13</b> : ils ont souvent une <b>école de basket</b> pour les plus petits, contacte-les.` : `Pour les plus jeunes, beaucoup de clubs ont une <b>école de basket</b> sans équipe en championnat : contacte aussi les clubs qui ont des U13 près de chez toi.`}</div>` : '';
   if(!list.length){
     box.innerHTML = yearInfo + youngNote + `<div class="tourn-empty">Aucun club trouvé avec ces critères.${youthCat ? '<br><a href="#" id="yr-any">Voir toutes les catégories</a>' : ''}</div>`;
     const a = document.getElementById('yr-any'); if(a) a.addEventListener('click', e=>{ e.preventDefault(); youthCat = null; youthYear = ''; openYouth(true); });
@@ -6380,10 +6218,10 @@ function clubInitials(n){ return String(n||'').replace(/[^A-Za-zÀ-ÿ0-9 ]/g,' '
 function openYouth(keep){
   hideHome(); hideLandingScreen();
   if(!keep){ youthLimit = 30; if(USER_POS && !youthDep) youthNear = true; }
-  const deps = [...new Set(clubs.filter(c=> YOUTH_LEVELS[rawClubId(c)] && c.dep).map(c=> c.dep))].sort((a,b)=> a.localeCompare(b, 'fr', { numeric:true }));
+  const deps = [...new Set(clubs.filter(c=> (c.youth || []).length && c.dep).map(c=> c.dep))].sort((a,b)=> a.localeCompare(b, 'fr', { numeric:true }));
   const years = []; for(let y = 2021; y >= 2006; y--) years.push(y);
   document.getElementById('youth-body').innerHTML = `
-    <div class="tourn-intro">Trouve un club pour ton enfant, ou pour toi : les équipes jeunes engagées en championnat FFBB cette saison.</div>
+    <div class="tourn-intro">Trouve un club pour ton enfant, ou pour toi : les équipes jeunes connues cette saison.</div>
     <div class="yf-label">Âge</div>
     <div class="yf-row">
       <select class="form-input yf-year" id="yf-year" aria-label="Année de naissance"><option value="">Année de naissance…</option>${years.map(y=>`<option value="${y}"${String(y)===String(youthYear)?' selected':''}>Né(e) en ${y} · ${YOUTH_CAT_LABEL[catFromYear(y)] || ''}</option>`).join('')}</select>
@@ -6402,7 +6240,7 @@ function openYouth(keep){
       <select class="form-input yf-dep" id="yf-dep" aria-label="Département"><option value="">Département…</option>${deps.map(d=>`<option value="${esc(d)}"${d===youthDep?' selected':''}>${esc(depLabel(d))}</option>`).join('')}</select>
     </div>
     <div id="youth-results"></div>
-    <div class="yc-note" style="margin-top:14px;">Source : FFBB, saison ${YOUTH_SEASON}. Les écoles de basket sans équipe en championnat n'apparaissent que si le club les a indiquées sur sa fiche.</div>`;
+    <div class="yc-note" style="margin-top:14px;">Équipes indiquées par les clubs ou relevées sur leur site, saison ${YOUTH_SEASON}. Beaucoup de clubs n'ont pas encore renseigné leurs équipes.</div>`;
   document.getElementById('youth-backdrop').classList.add('show');
   refreshIcons();
   const setCat = c=>{ youthCat = c || null; document.querySelectorAll('#yf-cats .chip').forEach(x=> x.classList.toggle('active', (x.dataset.yc||null) === youthCat)); youthLimit = 30; renderYouthResults(); };
@@ -6987,6 +6825,7 @@ function openLegal(kind){
     t.innerHTML = `<p>BasketSpot aide à trouver un club de basket près de chez soi, et des playgrounds et terrains 3x3 pour jouer librement.</p>
       <p><b>${spots.filter(s=>s.source==='dataes').length} terrains de basket et de 3x3</b> ouverts au public proviennent du Recensement des équipements sportifs du ministère des Sports (Licence Ouverte 2.0). « Accès libre » signifie qu'on peut y jouer sans réservation ; les autres terrains sont ouverts au public à certaines heures.</p>
       <p><b>${clubs.length} clubs</b> : presque tous viennent du répertoire officiel des associations (SIRENE, INSEE, Licence Ouverte 2.0) : ce sont les associations actives dont le nom contient « basket ». ${clubs.filter(c=>c.wiki).length} clubs absents de ce répertoire ont été ajoutés d'après Wikipédia, le site de la Ville de Paris ou les listes publiques des comités de basket, des villes et des clubs. Chaque club est placé au centre de sa commune et la salle où il joue reste à confirmer, sauf ${clubs.filter(c=>c.pinned).length} clubs placés sur une de leurs salles. Cette liste n'est pas celle de la FFBB : un club peut manquer ou ne plus être actif.</p>
+      <p><b>Niveaux et classements</b> : relevés sur les sites des clubs et sur Wikipédia, ou indiqués par les clubs. Ils sont connus pour ${clubs.filter(c=> (c.categories || []).length).length} clubs seulement. Les classements sont calculés à partir des articles de Wikipédia consacrés à ces championnats (${Object.keys(CHAMPS).map(k=>`<a href="${esc(CHAMPS[k].source)}" target="_blank" rel="noopener">${esc(catInfo(k).n)}</a>`).join(', ')}), sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
       <p>BasketSpot est un projet indépendant, non affilié à la FFBB.</p>
       <p>Contact : ${mail}</p>`;
   }else{
@@ -7035,7 +6874,7 @@ function renderCategoryResults(list){
     <div class="search-result-item" data-idx="${i}">
       <div class="search-result-emoji">${r.national ? '🏆' : '🛡️'}</div>
       <div>
-        <div class="search-result-name">${r.label}</div>
+        <div class="search-result-name">${catInfo(r.label).n || r.label}</div>
         <div class="search-result-sub">${r.count} club${r.count>1?'s':''}</div>
       </div>
     </div>`).join('');
@@ -7044,7 +6883,7 @@ function renderCategoryResults(list){
     el.addEventListener('click', ()=>{
       const r = list[+el.dataset.idx];
       const input = document.getElementById('club-category-search');
-      input.value = r.label;
+      input.value = catInfo(r.label).n || r.label;
       clubCategorySearch = r.label;
       box.classList.remove('show');
       renderClubs();
@@ -7059,12 +6898,12 @@ categorySearchInput.addEventListener('input', (e)=>{
   debouncedRenderClubs();
   const q = e.target.value.trim().toLowerCase();
   const opts = allCategoryOptions();
-  renderCategoryResults((q ? opts.filter(o=>o.label.toLowerCase().includes(q)) : opts).slice(0,8));
+  renderCategoryResults((q ? opts.filter(o=> norm(o.label + ' ' + (catInfo(o.label).n || '')).includes(norm(q))) : opts).slice(0,8));
 });
 categorySearchInput.addEventListener('focus', (e)=>{
   const q = e.target.value.trim().toLowerCase();
   const opts = allCategoryOptions();
-  renderCategoryResults((q ? opts.filter(o=>o.label.toLowerCase().includes(q)) : opts).slice(0,8));
+  renderCategoryResults((q ? opts.filter(o=> norm(o.label + ' ' + (catInfo(o.label).n || '')).includes(norm(q))) : opts).slice(0,8));
 });
 categorySearchInput.addEventListener('blur', ()=>{
   setTimeout(()=> document.getElementById('category-results').classList.remove('show'), 150);
