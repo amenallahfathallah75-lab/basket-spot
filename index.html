@@ -584,6 +584,14 @@
     border:3px solid rgba(255,255,255,0.95);box-shadow:0 4px 10px rgba(0,0,0,0.18);
   }
   .bs-cluster.club{background:#38BDF8;}
+  /* Épingle de club (goutte) : la pointe est en bas au centre de .cpin-box (44×52). */
+  .cpin-box{ width:44px; height:52px; position:relative; flex:none; }
+  .cpin{ position:absolute; left:4px; top:7px; width:36px; height:36px; border-radius:50% 50% 50% 0; transform:rotate(-45deg);
+    background:#fff; box-shadow:0 3px 7px rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; }
+  .cpin-in{ width:31px; height:31px; border-radius:50%; overflow:hidden; transform:rotate(45deg); display:flex; align-items:center; justify-content:center; }
+  .cpin-in img{ width:100%; height:100%; object-fit:contain; display:block; }
+  .cpin-in b{ font-family:'Archivo',sans-serif; font-weight:700; font-size:11.5px; }
+  .club-marker-wrap .club-marker-label{ margin-top:1px; }
   .club-marker-wrap{
     display:flex;flex-direction:column;align-items:center;width:130px;pointer-events:auto;
   }
@@ -1275,7 +1283,7 @@
       <button class="home-round" data-home="bitume" role="listitem"><span class="ring"><span class="disc disc-art"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="hs-bitume"><circle cx="50" cy="50" r="50"></circle></clipPath></defs><g clip-path="url(#hs-bitume)"><rect width="100" height="100" fill="#F2B36B"/><path d="M0 60V30h12v-8h10v14h10V18h14v22h8V28h12v12h10V24h14v36Z" fill="#7A4B3A" fill-opacity=".55"/><rect y="60" width="100" height="40" fill="#4B5559"/><path d="M0 60h100" stroke="#2E3A3D" stroke-width="2"/><path d="M60 100Q74 78 100 76" fill="none" stroke="#F5F1E7" stroke-width="1.8"/><path d="M6 48v18M14 48v18M22 48v18M30 48v18M2 50h34M2 58h34" stroke="#2E3A3D" stroke-width="1" opacity=".7"/><path d="M88 84V35.3H70" fill="none" stroke="#182B2E" stroke-width="3"/><rect x="55.0" y="26" width="30" height="18.6" rx="2" fill="#FFFFFF" stroke="#182B2E" stroke-width="1.6"/><rect x="64.9" y="33.068" width="10.200000000000001" height="7.0680000000000005" fill="none" stroke="#D2432F" stroke-width="1.4"/><path d="M63.7 45.508l1.512 10.799999999999999h9.576l1.512 -10.799999999999999" fill="#FFFFFF" fill-opacity=".85" stroke="#182B2E" stroke-width=".9"/><path d="M66.85 45.508l0.756 10.799999999999999M70 45.508v10.799999999999999M73.15 45.508l-0.756 10.799999999999999" stroke="#182B2E" stroke-width=".7"/><ellipse cx="70" cy="45.508" rx="6.3" ry="2.4" fill="none" stroke="#E2401C" stroke-width="2.4"/><g transform="translate(23.20 65.20) scale(0.900)"><circle cx="12" cy="12" r="10" fill="#FFFFFF" stroke="#182B2E" stroke-width="1.6"/><g fill="none" stroke="#182B2E" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20"/><path d="M2 12h20"/><path d="M5 4.9c3.4 3.9 3.4 10.3 0 14.2"/><path d="M19 4.9c-3.4 3.9-3.4 10.3 0 14.2"/></g></g></g></svg></span></span><span class="lbl">Playground</span></button>
       <button class="home-round" data-home="herbe" role="listitem"><span class="ring"><span class="disc disc-art"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="hs-herbe"><circle cx="50" cy="50" r="50"></circle></clipPath></defs><g clip-path="url(#hs-herbe)"><rect width="100" height="100" fill="#CFE3E0"/><rect y="64" width="100" height="36" fill="#1B8A7E"/><path d="M0 64h100" stroke="#FFFFFF" stroke-width="2"/><path d="M-4 22L50 4l54 18v6L50 10-4 28Z" fill="#2E4A50"/><path d="M8 26v40M92 26v40" stroke="#2E4A50" stroke-width="3"/><path d="M0 30h100" stroke="#2E4A50" stroke-width="1.4" opacity=".5"/><path d="M22 100Q50 76 78 100" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><rect x="35.0" y="32" width="30" height="18.6" rx="2" fill="#FFFFFF" stroke="#182B2E" stroke-width="1.6"/><rect x="44.9" y="39.068" width="10.200000000000001" height="7.0680000000000005" fill="none" stroke="#D2432F" stroke-width="1.4"/><path d="M43.7 51.508l1.512 10.799999999999999h9.576l1.512 -10.799999999999999" fill="#FFFFFF" fill-opacity=".85" stroke="#182B2E" stroke-width=".9"/><path d="M46.85 51.508l0.756 10.799999999999999M50 51.508v10.799999999999999M53.15 51.508l-0.756 10.799999999999999" stroke="#182B2E" stroke-width=".7"/><ellipse cx="50" cy="51.508" rx="6.3" ry="2.4" fill="none" stroke="#E2401C" stroke-width="2.4"/><path d="M50 32V12" stroke="#182B2E" stroke-width="2.4"/></g></svg></span></span><span class="lbl">Couverts</span></button>
       <button class="home-round" data-home="recru" role="listitem"><span class="ring"><span class="disc disc-art"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="hs-recru"><circle cx="50" cy="50" r="50"></circle></clipPath></defs><g clip-path="url(#hs-recru)"><rect width="100" height="100" fill="#FBE7E2"></rect><rect x="22" y="30" width="56" height="44" rx="7" fill="#fff" stroke="#182B2E" stroke-width="3"></rect><path d="M40 30v-6a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6" fill="none" stroke="#182B2E" stroke-width="3"></path><circle cx="50" cy="48" r="8" fill="#D2432F"></circle><path d="M36 68c2-8 8-12 14-12s12 4 14 12" fill="#D2432F"></path></g></svg></span></span><span class="lbl">Recrutement</span></button>
-      <button class="home-round" hidden data-home="jeunes" role="listitem"><span class="ring"><span class="disc disc-art"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="hs-jeunes"><circle cx="50" cy="50" r="50"></circle></clipPath></defs><g clip-path="url(#hs-jeunes)"><rect width="100" height="100" fill="#E8F5E4"></rect><rect y="74" width="100" height="26" fill="#8A5A34"></rect><path d="M50 76V40" stroke="#3FA34D" stroke-width="4" stroke-linecap="round"></path><path d="M50 50c0-13 10-22 23-22 0 13-10 22-23 22z" fill="#3FA34D"></path><path d="M50 58c0-10-9-16-19-16 0 10 9 16 19 16z" fill="#69C267"></path><g transform="translate(19.20 13.20) scale(0.900)"><circle cx="12" cy="12" r="10" fill="#FFFFFF" stroke="#182B2E" stroke-width="1.6"/><g fill="none" stroke="#182B2E" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20"/><path d="M2 12h20"/><path d="M5 4.9c3.4 3.9 3.4 10.3 0 14.2"/><path d="M19 4.9c-3.4 3.9-3.4 10.3 0 14.2"/></g></g></g></svg></span></span><span class="lbl">Jeunes</span></button>
+      <button class="home-round" data-home="jeunes" role="listitem"><span class="ring"><span class="disc disc-art"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="hs-jeunes"><circle cx="50" cy="50" r="50"></circle></clipPath></defs><g clip-path="url(#hs-jeunes)"><rect width="100" height="100" fill="#E8F5E4"></rect><rect y="74" width="100" height="26" fill="#8A5A34"></rect><path d="M50 76V40" stroke="#3FA34D" stroke-width="4" stroke-linecap="round"></path><path d="M50 50c0-13 10-22 23-22 0 13-10 22-23 22z" fill="#3FA34D"></path><path d="M50 58c0-10-9-16-19-16 0 10 9 16 19 16z" fill="#69C267"></path><g transform="translate(19.20 13.20) scale(0.900)"><circle cx="12" cy="12" r="10" fill="#FFFFFF" stroke="#182B2E" stroke-width="1.6"/><g fill="none" stroke="#182B2E" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20"/><path d="M2 12h20"/><path d="M5 4.9c3.4 3.9 3.4 10.3 0 14.2"/><path d="M19 4.9c-3.4 3.9-3.4 10.3 0 14.2"/></g></g></g></svg></span></span><span class="lbl">Jeunes</span></button>
     </div>
     <button class="hr-next" id="hr-next" aria-label="Voir les autres choix"><i data-lucide="chevron-right" width="18" height="18"></i></button>
     <div class="hr-track" aria-hidden="true"><i id="hr-thumb"></i></div>
@@ -1810,6 +1818,50 @@ function clubBadgeTextColor(colors){
   const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
   return luminance > 0.65 ? '#0F172A' : '#F8FAFC';
 }
+/* Épingle de club sur la carte : goutte blanche, logo en plein dans la tête.
+   Le fond prend la couleur du bord du logo (logos larges : pas de blanc autour) ; si le bord du logo
+   est transparent, fond blanc. Couleur calculée une fois par logo, gardée dans bs_logo_bg. */
+let LOGO_BG = {}; try{ LOGO_BG = JSON.parse(localStorage.getItem('bs_logo_bg') || '{}') || {}; }catch(e){}
+const LOGO_BG_PENDING = new Set(); let logoBgT = null;
+function logoBgKey(u){ return u.length > 200 ? 'd:' + u.length + ':' + u.slice(-80) : u; }
+function logoBg(url){
+  const k = logoBgKey(url);
+  if(LOGO_BG[k]) return LOGO_BG[k];
+  if(!LOGO_BG_PENDING.has(k)){
+    LOGO_BG_PENDING.add(k);
+    const img = new Image(); if(!/^data:/.test(url)) img.crossOrigin = 'anonymous';
+    img.onload = ()=>{
+      let col = '#fff';
+      try{
+        const N = 24, c = document.createElement('canvas'); c.width = c.height = N;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0, N, N);
+        const d = g.getImageData(0, 0, N, N).data; let r = 0, gg = 0, b = 0, n = 0, tr = 0, tot = 0;
+        for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){
+          if(x > 1 && x < N - 2 && y > 1 && y < N - 2) continue;
+          const i = (y * N + x) * 4; tot++;
+          if(d[i + 3] < 140){ tr++; continue; }
+          r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++;
+        }
+        if(n && tr / tot < .5) col = `rgb(${Math.round(r / n)},${Math.round(gg / n)},${Math.round(b / n)})`;
+      }catch(e){}
+      LOGO_BG[k] = col;
+      try{ localStorage.setItem('bs_logo_bg', JSON.stringify(LOGO_BG)); }catch(e){}
+      clearTimeout(logoBgT); logoBgT = setTimeout(()=>{ if(col !== '#fff' && typeof renderMarkers === 'function') renderMarkers(); }, 500);
+    };
+    img.onerror = ()=>{ LOGO_BG[k] = '#fff'; };
+    img.src = url;
+  }
+  return '#fff';
+}
+function clubPinHTML(club){
+  let inner;
+  if(club.logo) inner = `<div class="cpin-in" style="background:${logoBg(club.logo)}"><img src="${esc(club.logo)}" alt="" loading="lazy"></div>`;
+  else{
+    const colors = parseClubColors(club.couleurs);
+    inner = `<div class="cpin-in" style="${clubBadgeStyle(colors)}color:${colors && colors.length ? clubBadgeTextColor(colors) : '#fff'}"><b>${esc(clubInitials(club.name))}</b></div>`;
+  }
+  return `<div class="cpin-box"><div class="cpin">${inner}</div></div>`;
+}
 function clubBadgeHTML(club, size){
   size = size || 34;
   if(club.logo){
@@ -2286,8 +2338,8 @@ function makeSpotIcon(s){
 function makeClubIcon(club){
   return L.divIcon({
     className:'',
-    html:`<div class="club-marker-wrap">${clubBadgeHTML(club, 34)}<div class="club-marker-label">${club.name}</div></div>`,
-    iconSize:[130, 68], iconAnchor:[65, 17], popupAnchor:[0,-17]
+    html:`<div class="club-marker-wrap">${clubPinHTML(club)}<div class="club-marker-label">${club.name}</div></div>`,
+    iconSize:[130, 92], iconAnchor:[65, 51], popupAnchor:[0,-46]
   });
 }
 
@@ -2297,8 +2349,8 @@ function makeClubIcon(club){
 function makeGymClubIcon(club){
   return L.divIcon({
     className:'',
-    html: clubBadgeHTML(club, 34),
-    iconSize:[34,34], iconAnchor:[17,17], popupAnchor:[0,-17]
+    html: clubPinHTML(club),
+    iconSize:[44,52], iconAnchor:[22,51], popupAnchor:[0,-46]
   });
 }
 
@@ -6179,10 +6231,19 @@ function youthResultsRaw(){
   if(youthNear && USER_POS){
     list.forEach(r=>{ r.km = (r.c.latitude!=null) ? distKm(USER_POS.lat, USER_POS.lon, r.c.latitude, r.c.longitude) : 9999; });
     list.sort((a,b)=> a.km - b.km);
-    const near = list.filter(r=> r.km <= 40);
-    list = near.length >= 5 ? near : list.slice(0, 10);
+    list = list.filter(r=> r.km <= 40);
   } else list.sort((a,b)=> a.c.name.localeCompare(b.c.name, 'fr'));
   return list;
+}
+/* Clubs du secteur dont on ne connaît pas les équipes jeunes : à contacter directement. */
+function youthToAsk(){
+  let list = clubs.filter(c=> !(c.youth || []).length && !(CLUB_DETAILS[c.id] || {}).ecole_basket).map(c=> ({ c, teams:[] }));
+  if(youthDep) return list.filter(r=> r.c.dep === youthDep).sort((a,b)=> a.c.name.localeCompare(b.c.name, 'fr'));
+  list = list.filter(r=> r.c.latitude != null);
+  list.forEach(r=>{ r.km = distKm(USER_POS.lat, USER_POS.lon, r.c.latitude, r.c.longitude); });
+  list.sort((a,b)=> a.km - b.km);
+  const near = list.filter(r=> r.km <= 40);
+  return near.length ? near : list.slice(0, 10);
 }
 function renderYouthResults(){
   const box = document.getElementById('youth-results'); if(!box) return;
@@ -6192,22 +6253,26 @@ function renderYouthResults(){
   }
   const list = youthResults();
   const yearInfo = youthYear ? `<div class="yr-cat">Né(e) en ${esc(youthYear)} : catégorie <b>${esc(YOUTH_CAT_LABEL[youthCat] || 'senior')}</b> cette saison.</div>` : '';
-  const youngNote = young ? `<div class="yr-cat">${youthFallback ? `Pas d'équipe ${esc(YOUTH_CAT_LABEL[youthCat])} en championnat ici. Voici les clubs qui ont des <b>U11 ou U13</b> : ils ont souvent une <b>école de basket</b> pour les plus petits, contacte-les.` : `Pour les plus jeunes, beaucoup de clubs ont une <b>école de basket</b> sans équipe en championnat : contacte aussi les clubs qui ont des U13 près de chez toi.`}</div>` : '';
-  if(!list.length){
+  const youngNote = young && list.length ? `<div class="yr-cat">${youthFallback ? `Pas d'équipe ${esc(YOUTH_CAT_LABEL[youthCat])} en championnat ici. Voici les clubs qui ont des <b>U11 ou U13</b> : ils ont souvent une <b>école de basket</b> pour les plus petits, contacte-les.` : `Pour les plus jeunes, beaucoup de clubs ont une <b>école de basket</b> sans équipe en championnat : contacte aussi les clubs qui ont des U13 près de chez toi.`}</div>` : '';
+  const ask = youthToAsk();
+  if(!list.length && !ask.length){
     box.innerHTML = yearInfo + youngNote + `<div class="tourn-empty">Aucun club trouvé avec ces critères.${youthCat ? '<br><a href="#" id="yr-any">Voir toutes les catégories</a>' : ''}</div>`;
     const a = document.getElementById('yr-any'); if(a) a.addEventListener('click', e=>{ e.preventDefault(); youthCat = null; youthYear = ''; openYouth(true); });
     return;
   }
-  const shown = list.slice(0, youthLimit);
-  box.innerHTML = yearInfo + youngNote + `<div class="yr-count">${list.length} club${list.length>1?'s':''}${youthNear && USER_POS && !youthDep && list.every(r=> r.km <= 40) ? ' à moins de 40 km' : (youthNear && USER_POS && !youthDep ? ' les plus proches' : '')}</div>` + shown.map(r=>{
+  const card = r=>{
     const chips = r.teams.slice(0, 6).map(t=> t.school ? `<span class="yr-chip">École de basket</span>`
       : `<span class="yr-chip"><b>${t.cat}</b> ${t.g==='F'?'filles':t.g==='M'?'garçons':'mixte'} · ${esc(youthTeamLabel(t))}</span>`).join('');
     const where = [r.c.city, r.c.dep ? '(' + r.c.dep + ')' : ''].filter(Boolean).join(' ');
     return `<button class="tourn-card yr-card" data-yclub="${esc(r.c.id)}">
       <span class="yr-logo" style="${r.c.logo ? `background-image:url('${esc(r.c.logo)}')` : ''}">${r.c.logo ? '' : esc(clubInitials(r.c.name))}</span>
-      <span class="tc-body"><b>${esc(r.c.name)}</b><span class="tc-meta">${esc(where)}${r.km != null && r.km < 9999 ? ' · ' + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + ' km' : ''}</span><span class="yr-chips">${chips}</span></span>
+      <span class="tc-body"><b>${esc(r.c.name)}</b><span class="tc-meta">${esc(where)}${r.km != null && r.km < 9999 ? ' · ' + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + ' km' : ''}</span>${chips ? `<span class="yr-chips">${chips}</span>` : ''}</span>
     </button>`;
-  }).join('') + (list.length > youthLimit ? `<button class="club-manage-btn" id="yr-more">Voir plus de clubs</button>` : '');
+  };
+  const shown = list.slice(0, youthLimit);
+  box.innerHTML = yearInfo + youngNote + (list.length ? `<div class="yr-count">${list.length} club${list.length>1?'s':''}${youthNear && USER_POS && !youthDep && list.every(r=> r.km <= 40) ? ' à moins de 40 km' : (youthNear && USER_POS && !youthDep ? ' les plus proches' : '')}</div>` : '') + shown.map(card).join('')
+    + (ask.length ? `<div class="yr-count">${list.length ? 'Autres clubs à contacter' : 'Clubs à contacter'}</div><div class="yr-cat">On ne connaît pas encore les équipes jeunes de ${ask.length > 1 ? `ces ${ask.length} clubs` : 'ce club'}. Demande-leur directement s'ils ont la bonne catégorie.</div>` + ask.slice(0, youthLimit).map(card).join('') : '')
+    + (Math.max(list.length, ask.length) > youthLimit ? `<button class="club-manage-btn" id="yr-more">Voir plus de clubs</button>` : '');
   box.querySelectorAll('[data-yclub]').forEach(b=> b.addEventListener('click', ()=>{
     const c = clubs.find(x=> x.id === b.dataset.yclub); if(!c) return;
     closeYouth(); switchView('map'); if(c.latitude != null) map.setView([c.latitude, c.longitude], 13); openClubFromMap(c);
@@ -6218,7 +6283,7 @@ function clubInitials(n){ return String(n||'').replace(/[^A-Za-zÀ-ÿ0-9 ]/g,' '
 function openYouth(keep){
   hideHome(); hideLandingScreen();
   if(!keep){ youthLimit = 30; if(USER_POS && !youthDep) youthNear = true; }
-  const deps = [...new Set(clubs.filter(c=> (c.youth || []).length && c.dep).map(c=> c.dep))].sort((a,b)=> a.localeCompare(b, 'fr', { numeric:true }));
+  const deps = [...new Set(clubs.filter(c=> c.dep).map(c=> c.dep))].sort((a,b)=> a.localeCompare(b, 'fr', { numeric:true }));
   const years = []; for(let y = 2021; y >= 2006; y--) years.push(y);
   document.getElementById('youth-body').innerHTML = `
     <div class="tourn-intro">Trouve un club pour ton enfant, ou pour toi : les équipes jeunes connues cette saison.</div>
