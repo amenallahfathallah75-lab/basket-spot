@@ -12,6 +12,7 @@ Site statique (GitHub Pages, branche `main` = en ligne sur basketspot.fr) + base
 ## Outils
 - `python3 tools/clubs.py cherche <texte>`, `fiche <id>`, `bilan [dep]`, `controle`
 - `python3 tools/clubs.py prepare` après tout changement de clubs ou de terrains : contrôle, pages Google, `VERSION` de `sw.js`.
+- `python3 tools/niveaux.py` : refait `data/niveaux.js` (niveaux de `tools/niveaux.csv`, classements LFB et LF2 calculés depuis Wikipédia). `--sans-reseau` garde les classements.
 - Changement de `index.html`, logos ou fichiers de `vendor/` sans toucher aux données : augmenter seulement `VERSION` dans `sw.js`.
 
 ## Où se trouve quoi
@@ -19,7 +20,7 @@ Site statique (GitHub Pages, branche `main` = en ligne sur basketspot.fr) + base
 - Clubs : `{id, name, dep, city, postcode, lat, lon, sigle, exact?, gyms?, src?}`. `exact` = placé sur son gymnase, sinon centre de la commune. Identifiants : SIREN, ou `wp- vp- vb- va- vr- vs-` pour les ajouts. Ne pas changer un id : des liens `?club=<id>` ont été envoyés par e-mail.
 - Logo d'un club : `logos/<id>.webp` + son id dans `CLUB_LOGOS` (`index.html`).
 - Fiche complétée par un club : demande dans `club_claims` (infos jointes dans `proposal`), publiée dans `club_details` à la validation ; `applyClubDetail` la pose par-dessus `data/clubs.js`. Changements de base : `tools/sql/`.
-- Des sections héritées parlent de FFBB, classements, calendriers : aucune donnée de la FFBB n'est chargée. Ne pas s'en servir comme source.
+- Niveaux, filtres, classements : codes dans `LEVELS` (`index.html`), repris par `tools/niveaux.py` et `club_teams_ok` (SQL). Aucune donnée de la FFBB n'est chargée : ses conditions interdisent toute reprise sans accord écrit.
 
 ## Règles
 - Données publiques réutilisables seulement ; pas le serveur de la FFBB ni une liste « reproduction interdite ». Dire ce qui n'est pas vérifié.
