@@ -4711,7 +4711,7 @@ function fillClubTeams(club){
     const inner = `${catPillHTML(code, 'span')}<div class="cs-txt"><b>${esc(catInfo(code).n)}</b>${r ? `<span>${r[0] === 1 ? '1er' : r[0] + 'e'} · ${r[2]} pts</span>` : ''}</div>`;
     return e ? `<button class="cs-row cs-team" data-code="${code}">${inner}<span class="cs-go"><i data-lucide="list-ordered" width="14" height="14"></i>Classement</span></button>` : `<div class="cs-row">${inner}</div>`;
   }).join('');
-  box.innerHTML = `<div class="cs-h">Équipes seniors</div>${rows || '<div class="cs-empty">On ne connaît pas encore les niveaux de ce club.</div>'}${cats.length || (club.youth || []).length ? lvSourceHTML(club) : ''}
+  box.innerHTML = `<div class="cs-h">Équipes seniors</div>${rows || '<div class="cs-empty">On ne connaît pas encore les équipes seniors de ce club.</div>'}${cats.length || (club.youth || []).length ? lvSourceHTML(club) : ''}
     ${SB_ON && st !== 'pending' && (edit || !CLUB_DETAILS[club.id]) ? `<button class="club-manage-btn" id="club-teams-add">${edit ? 'Modifier les équipes' : 'Vous êtes du club ? Indiquez vos équipes'}</button>` : ''}`;
   box.querySelectorAll('.cs-team').forEach(b=> b.addEventListener('click', ()=> openStanding(club, ents.filter(e=> e.label === b.dataset.code), catInfo(b.dataset.code).n)));
   const add = document.getElementById('club-teams-add');
