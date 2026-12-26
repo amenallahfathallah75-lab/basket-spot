@@ -66,6 +66,7 @@
 <script src="vendor/lucide.min.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="data/terrains.js"></script>
+<script src="data/photos.js"></script>
 <script src="data/clubs.js"></script>
 <script src="data/niveaux.js"></script>
 <style>
@@ -791,6 +792,8 @@
   .sp-track::-webkit-scrollbar{ display:none; }
   .sp-slide{ flex:0 0 100%; height:100%; scroll-snap-align:start; position:relative; }
   .sp-slide img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .sp-credit{ position:absolute; left:0; right:0; bottom:0; padding:14px 10px 5px; font-size:10.5px; line-height:1.3; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.72)); }
+  .sp-credit a{ color:#fff; text-decoration:underline; }
   .sp-tag{ position:absolute; top:8px; left:8px; background:rgba(0,0,0,.62); color:#fff; font-size:11px; font-weight:600; padding:3px 9px; border-radius:99px; }
   .sp-count{ position:absolute; top:8px; right:8px; background:rgba(0,0,0,.62); color:#fff; font-size:11px; padding:3px 9px; border-radius:99px; }
   .sp-thumbs{ display:flex; gap:7px; overflow-x:auto; padding:2px 2px 4px; }
@@ -2339,7 +2342,7 @@ function makeSpotIcon(s){
   const cov = (typeof spotCover === 'function') ? spotCover(s) : null;
   if(!cov) return makeIcon('spot', meta);
   return L.divIcon({ className:'',
-    html:`<div class="photo-pin" style="--c:${meta.color}"><img src="${esc(photoUrl(cov))}" alt="" loading="lazy"><span>${meta.emoji}</span></div>`,
+    html:`<div class="photo-pin" style="--c:${meta.color}"><img src="${esc(photoUrl(cov, true))}" alt="" loading="lazy"><span>${meta.emoji}</span></div>`,
     iconSize:[46,46], iconAnchor:[23,23], popupAnchor:[0,-22] });
 }
 function makeClubIcon(club){
@@ -5236,13 +5239,23 @@ async function renderAdminPanel(){
    Table spot_photos + stockage « spot-photos ». Une photo envoyée par un compte connecté reste
    « en attente » (visible par son auteur et les admins) jusqu'à validation. La miniature
    (is_cover, sinon la première validée) sert d'épingle sur la carte. */
-function photoUrl(p){ return sb.storage.from('spot-photos').getPublicUrl(p.path).data.publicUrl; }
+/* Photos libres (Panoramax, Wikimedia Commons) livrées avec le site : data/photos.js.
+   Elles passent après les photos des joueurs et ne se gèrent pas depuis l'appli. */
+function freePhotos(spot){
+  const n = String((spot && spot.id) || '').replace(/^des_/, ''), f = (window.BS_PHOTOS || {})[n];
+  return f ? [{ id:'libre-' + n, status:'approved', libre:f, src:'photos/terrains/' + n }] : [];
+}
+function photoCredit(p){
+  const f = p.libre; if(!f) return '';
+  return `<span class="sp-credit">Photo ${esc(f.annee)} : <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.auteur)}, ${esc(f.via)}</a>, <a href="${esc(f.licence_url)}" target="_blank" rel="noopener">${esc(f.licence)}</a>, recadrée${f.flou ? ", visages floutés" : ""}</span>`;
+}
+function photoUrl(p, mini){ if(p.src) return p.src + (mini ? '-mini' : '') + '.webp'; return sb.storage.from('spot-photos').getPublicUrl(p.path).data.publicUrl; }
 function spotPhotoList(spot){
-  return (SPOT_PHOTOS[ovKey(spot)] || []).filter(p=> p.status === 'approved' || IS_ADMIN || (myUid && p.user_id === myUid));
+  return (SPOT_PHOTOS[ovKey(spot)] || []).filter(p=> p.status === 'approved' || IS_ADMIN || (myUid && p.user_id === myUid)).concat(freePhotos(spot));
 }
 function spotCover(s){
   if(!s || !PHOTO_SURF.has(s.type_surface)) return null;
-  const a = (SPOT_PHOTOS[ovKey(s)] || []).filter(p=> p.status === 'approved');
+  const a = (SPOT_PHOTOS[ovKey(s)] || []).filter(p=> p.status === 'approved').concat(freePhotos(s));
   return a.find(p=> p.is_cover) || a[0] || null;
 }
 async function loadSpotPhotos(){
@@ -5309,16 +5322,16 @@ async function spotPhotoAction(spot, p, act){
 function bindSpotPhotos(spot){
   if(!PHOTO_SURF.has(spot.type_surface)) return;
   const list = spotPhotoList(spot), cov = spotCover(spot);
-  const tagOf = p => p.status === 'pending' ? 'En attente de validation' : (cov && p.id === cov.id ? '★ Miniature' : '');
+  const tagOf = p => p.status === 'pending' ? 'En attente de validation' : (cov && p.id === cov.id && !p.libre ? '★ Miniature' : '');
   const head = sheetEl.querySelector('.sheet-photo');
   if(head && list.length){
-    head.outerHTML = `<div class="sp-gal"><div class="sp-track" id="sp-track">${list.map(p=>`<div class="sp-slide"><img src="${esc(photoUrl(p))}" alt="Photo du terrain" loading="lazy">${tagOf(p) ? `<b class="sp-tag">${tagOf(p)}</b>` : ''}</div>`).join('')}</div>
+    head.outerHTML = `<div class="sp-gal"><div class="sp-track" id="sp-track">${list.map(p=>`<div class="sp-slide"><img src="${esc(photoUrl(p))}" alt="Photo du terrain" loading="lazy">${tagOf(p) ? `<b class="sp-tag">${tagOf(p)}</b>` : ''}${photoCredit(p)}</div>`).join('')}</div>
       ${list.length > 1 ? `<div class="sp-count" id="sp-count">1/${list.length}</div>` : ''}</div>`;
   }
   const headEl = sheetEl.querySelector('.sheet-head'); if(!headEl) return;
   headEl.insertAdjacentHTML('afterend', `<div class="module" id="sp-mod" style="margin-top:12px;">
     <div class="module-title"><i data-lucide="camera" width="14" height="14"></i> Photos${list.length ? ' (' + list.length + ')' : ''}</div>
-    <div class="sp-thumbs">${list.map((p,i)=>`<button class="sp-th${p.status==='pending'?' pend':''}${cov && p.id===cov.id?' cov':''}" data-i="${i}" style="background-image:url('${esc(photoUrl(p))}')" aria-label="Photo ${i+1}"></button>`).join('')}
+    <div class="sp-thumbs">${list.map((p,i)=>`<button class="sp-th${p.status==='pending'?' pend':''}${cov && p.id===cov.id?' cov':''}" data-i="${i}" style="background-image:url('${esc(photoUrl(p, true))}')" aria-label="Photo ${i+1}"></button>`).join('')}
       <button class="sp-add" id="sp-add" aria-label="Ajouter une photo"><i data-lucide="camera" width="18" height="18"></i></button>
       <input type="file" id="sp-file" accept="image/*" hidden></div>
     <div class="sp-acts" id="sp-acts"></div>
@@ -5332,6 +5345,7 @@ function bindSpotPhotos(spot){
     sheetEl.querySelectorAll('.sp-th').forEach(b=> b.classList.toggle('sel', +b.dataset.i === i));
     if(track) track.scrollTo({ left: i * track.clientWidth, behavior:'smooth' });
     const p = list[i], mine = myUid && p.user_id === myUid, b = [];
+    if(p.libre){ acts.innerHTML = ''; return; }
     if(IS_ADMIN && p.status === 'pending') b.push(['approve','check','Valider']);
     if(IS_ADMIN && !(cov && cov.id === p.id)) b.push(['cover','star','Miniature de la carte']);
     if(IS_ADMIN || mine) b.push(['delete','trash-2','Supprimer']);
@@ -6896,6 +6910,7 @@ function openLegal(kind){
     document.getElementById('legal-title').textContent = 'À propos de BasketSpot';
     t.innerHTML = `<p>BasketSpot aide à trouver un club de basket près de chez soi, et des playgrounds et terrains 3x3 pour jouer librement.</p>
       <p><b>${spots.filter(s=>s.source==='dataes').length} terrains de basket et de 3x3</b> ouverts au public proviennent du Recensement des équipements sportifs du ministère des Sports (Licence Ouverte 2.0). « Accès libre » signifie qu'on peut y jouer sans réservation ; les autres terrains sont ouverts au public à certaines heures.</p>
+      <p><b>Photos de terrains</b> : ${Object.keys(window.BS_PHOTOS || {}).length} photos viennent de Panoramax et de Wikimedia Commons, sous licence libre. L'auteur et la licence sont indiqués sur chaque photo. Elles ont été recadrées, avec des visages floutés si besoin, et le terrain a pu changer depuis.</p>
       <p><b>${clubs.length} clubs</b> : presque tous viennent du répertoire officiel des associations (SIRENE, INSEE, Licence Ouverte 2.0) : ce sont les associations actives dont le nom contient « basket ». ${clubs.filter(c=>c.wiki).length} clubs absents de ce répertoire ont été ajoutés d'après Wikipédia, le site de la Ville de Paris ou les listes publiques des comités de basket, des villes et des clubs. Chaque club est placé au centre de sa commune et la salle où il joue reste à confirmer, sauf ${clubs.filter(c=>c.pinned).length} clubs placés sur une de leurs salles. Cette liste n'est pas celle de la FFBB : un club peut manquer ou ne plus être actif.</p>
       <p><b>Niveaux et classements</b> : relevés sur les sites des clubs et sur Wikipédia, ou indiqués par les clubs. Ils sont connus pour ${clubs.filter(c=> (c.categories || []).length).length} clubs seulement. Les classements sont calculés à partir des articles de Wikipédia consacrés à ces championnats (${Object.keys(CHAMPS).map(k=>`<a href="${esc(CHAMPS[k].source)}" target="_blank" rel="noopener">${esc(catInfo(k).n)}</a>`).join(', ')}), sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
       <p>BasketSpot est un projet indépendant, non affilié à la FFBB.</p>
