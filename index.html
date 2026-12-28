@@ -48,7 +48,7 @@
 (function(){ try{
   var q = new URLSearchParams(location.search), d = document.documentElement;
   if(q.get('accueil') === '1' || (localStorage.getItem('bs_home_v1') === '1' && q.get('accueil') !== '2')) return;
-  if(q.has('club') || q.has('terrain') || q.has('centre') || q.has('tournoi') || q.has('tournois') || q.has('jeunes')) d.classList.add('bs-boot-direct');
+  if(q.has('club') || q.has('terrain') || q.has('centre') || q.has('tournoi') || q.has('tournois') || q.has('jeunes') || q.has('admin') || q.has('recrutement') || q.has('message')) d.classList.add('bs-boot-direct');
   else d.classList.add('bs-boot-home');
 }catch(e){} })();
 </script>
@@ -907,6 +907,33 @@
   .admin-item .row{display:flex;gap:8px;margin-top:10px;}
   .admin-item button{flex:1;border-radius:10px;padding:9px;font-weight:700;border:1px solid var(--line);background:var(--bg-primary);}
   .admin-item button.ok{background:var(--accent-2);border-color:var(--accent-2);color:#fff;}
+  /* Modération : terrains proposés, inscrits, messages */
+  .admin-item button, .admin-item a.us-see{ min-height:44px; color:var(--text-hi); }
+  .admin-item a.us-see{ flex:1; display:flex; align-items:center; justify-content:center; border-radius:10px; padding:9px; font-weight:700; border:1px solid var(--line); background:var(--bg-primary); text-decoration:none; }
+  .us-f{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .us-f button{ border:1px solid var(--line); background:var(--bg-card); color:var(--text-hi); font:inherit; font-weight:700; font-size:12.5px; padding:9px 13px; border-radius:99px; }
+  .us-f button[aria-pressed="true"]{ background:var(--accent-2); border-color:var(--accent-2); color:#fff; }
+  .us-top{ display:flex; gap:10px; line-height:1.6; }
+  .us-im{ flex:none; width:64px; height:64px; border-radius:10px; background:var(--bg-primary) center/cover; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; text-align:center; font-size:11px; color:var(--text-mid); }
+  .us-st{ font-size:11px; font-weight:700; border-radius:99px; padding:2px 8px; border:1px solid var(--line); white-space:nowrap; }
+  .us-st.approved{ color:var(--accent-2); border-color:var(--accent-2); } .us-st.rejected{ color:var(--danger); border-color:var(--danger); }
+  .mb-n{ display:flex; justify-content:space-around; gap:8px; text-align:center; border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; font-size:12px; color:var(--text-mid); }
+  .mb-n b{ display:block; font-size:20px; color:var(--text-hi); }
+  .mb-l{ display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-top:1px solid var(--line); font-size:13.5px; line-height:1.45; }
+  .mb-l:first-child{ border-top:0; }
+  .mb-l .mu{ color:var(--text-mid); font-size:12.5px; overflow-wrap:anywhere; }
+  .mb-a{ flex:none; width:38px; height:38px; border-radius:50%; background:var(--accent-2) center/cover; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .sm-thread{ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+  .sm-b{ max-width:84%; padding:9px 12px; border-radius:14px; background:var(--bg-primary); border:1px solid var(--line); font-size:14px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; align-self:flex-start; }
+  .sm-b.me{ align-self:flex-end; border-color:var(--accent); }
+  .sm-b small{ display:block; margin-top:4px; font-size:11.5px; color:var(--text-mid); }
+  .sm-ph{ border:1px solid var(--line); border-radius:14px; padding:8px; font-size:13px; }
+  .sm-ph img{ display:block; width:100%; max-height:200px; object-fit:cover; border-radius:10px; margin-bottom:6px; }
+  #smsg-body textarea{ font-family:inherit; font-size:16px; line-height:1.45; }
+  #smsg-body label{ font-size:13px; font-weight:700; }
+  .sm-badge{ background:var(--danger); color:#fff; border-radius:99px; font-size:11.5px; font-weight:700; padding:1px 7px; margin-left:5px; }
+  .nav-btn{ position:relative; }
+  .nav-btn .nav-dot{ position:absolute; top:0; right:4px; background:var(--danger); color:#fff; border-radius:99px; min-width:17px; font-size:10.5px; line-height:17px; font-weight:700; text-align:center; padding:0 4px; }
 
   /* Tablettes, et téléphones en « version ordinateur » (≈ 980 px) : l'appli occupe tout l'écran
      au lieu d'une colonne de téléphone centrée. */
@@ -1446,6 +1473,8 @@
       </div>
       <div class="settings-item"><div class="left"><i data-lucide="moon" width="17" height="17"></i> Apparence</div><div class="theme-seg" id="theme-seg"><button data-t="auto">Auto</button><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div></div>
       <div class="settings-item" id="open-push" style="cursor:pointer;display:none;"><div class="left"><i data-lucide="bell" width="17" height="17"></i> Notifications de match</div><span id="push-count" style="color:var(--text-mid);font-size:12.5px;font-weight:600;"></span></div>
+      <div class="settings-item" id="open-alerts" role="button" tabindex="0" style="cursor:pointer;display:none;"><div class="left"><i data-lucide="bell" width="17" height="17"></i> Notifications</div><i data-lucide="chevron-right" width="17" height="17" style="color:var(--text-low)"></i></div>
+      <div id="my-spot-msgs"></div>
       <div id="admin-panel"></div>
       <div class="settings-item" id="open-legal" style="cursor:pointer;"><div class="left"><i data-lucide="shield" width="17" height="17"></i> Confidentialité & mentions légales</div><i data-lucide="chevron-right" width="17" height="17" style="color:var(--text-low)"></i></div>
       <div class="settings-item" id="open-cgu" style="cursor:pointer;"><div class="left"><i data-lucide="file-text" width="17" height="17"></i> Conditions d'utilisation</div><i data-lucide="chevron-right" width="17" height="17" style="color:var(--text-low)"></i></div>
@@ -1555,6 +1584,17 @@
         <button class="legend-close-btn" id="recru-close" aria-label="Fermer"><i data-lucide="x" width="18" height="18"></i></button>
       </div>
       <div id="recru-body"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MESSAGES SUR UN TERRAIN PROPOSÉ ===================== -->
+  <div class="modal-backdrop" id="smsg-backdrop">
+    <div class="modal-card tourn-card-wrap">
+      <div class="legend-title">
+        <span id="smsg-title">Messages</span>
+        <button class="legend-close-btn" id="smsg-close" aria-label="Fermer"><i data-lucide="x" width="18" height="18"></i></button>
+      </div>
+      <div id="smsg-body"></div>
     </div>
   </div>
 
@@ -2230,10 +2270,10 @@ async function saveUserSpot(spot){
   if(SB_ON){
     await loadProfile();
     if(!myProfile){ return false; }
-    const { error } = await sb.from('user_spots').insert({ name:spot.name, city:spot.city, latitude:spot.latitude, longitude:spot.longitude,
-      type_surface:spot.type_surface, has_net:spot.has_net, has_lighting:spot.has_lighting });
+    const { data, error } = await sb.from('user_spots').insert({ name:spot.name, city:spot.city, latitude:spot.latitude, longitude:spot.longitude,
+      type_surface:spot.type_surface, has_net:spot.has_net, has_lighting:spot.has_lighting }).select('id').single();
     if(!error) trackEvent('spot_add');
-    return !error;
+    return error ? false : data.id;
   }
   try{
     await window.storage.set(sanitizeStorageKey('user_spot_'+spot.id), JSON.stringify(spot), true);
@@ -2537,6 +2577,11 @@ function bindAdminBar(kind, target){
   const editKey = isClub ? target.id : ovKey(target);
   const label = target.name || '';
   const form = document.getElementById('admin-edit-form');
+  if(/^us_\d+$/.test(String(target.id))){
+    form.insertAdjacentHTML('beforebegin', `<button class="btn-ghost" id="adm-smsg" style="width:100%;justify-content:center;margin-top:8px;"><i data-lucide="message-circle" width="15" height="15"></i> Contacter l’auteur du terrain</button>`);
+    document.getElementById('adm-smsg').addEventListener('click', ()=> openSpotMsg(target.id.slice(3), true));
+    refreshIcons();
+  }
   sheetEl.querySelector('[data-adm="edit"]').addEventListener('click', ()=>{
     if(form.style.display === 'block'){ form.style.display = 'none'; return; }
     if(isClub){ openClubFullEdit(target, editKey); return; }
@@ -3553,6 +3598,7 @@ async function sbSetUser(user){
   try{ localStorage.removeItem('bs_pending_name'); }catch(e){}
   myProfile = { name: prof.display_name, email: user.email, id: user.id, avatar: prof.avatar_url || '' };
   renderAccountActions(true);
+  document.getElementById('open-alerts').style.display = '';
   renderProfileStats();
   claimsReady = loadMyClaims(); claimsReady.then(()=>{ if(typeof renderAdminPanel==='function') renderAdminPanel(); });
 }
@@ -3571,7 +3617,7 @@ if(SB_ON){
         }catch(e){}
       }, 0);
     }
-    if(event === 'SIGNED_OUT'){ myProfile = null; myUid = null; IS_ADMIN = false; MY_CLAIMS = {}; renderProfileStats(); renderAccountActions(false); if(typeof renderAdminPanel==='function') renderAdminPanel(); }
+    if(event === 'SIGNED_OUT'){ myProfile = null; myUid = null; IS_ADMIN = false; IS_OWNER = false; MY_CLAIMS = {}; resetModeration(); renderProfileStats(); renderAccountActions(false); if(typeof renderAdminPanel==='function') renderAdminPanel(); }
   });
 }
 let otpSending = false, otpEmail = null, otpTimer = null;
@@ -3983,10 +4029,19 @@ function renderChatMessages(messages){
       <div class="chat-msg ${mine?'chat-msg-mine':''}">
         <div class="chat-msg-name">${mine ? 'Toi' : esc(m.name)}</div>
         <div class="chat-msg-bubble">${esc(m.text)}</div>
-        <div class="chat-msg-time">${chatTimeLabel(m.ts)}${(!mine && m.id) ? ` · <a class="chat-report" href="${contactLink('Signalement message #' + m.id + ' — ' + (currentChatSpot ? currentChatSpot.name : ''))}" style="color:inherit;">Signaler</a>` : ''}</div>
+        <div class="chat-msg-time">${chatTimeLabel(m.ts)}${(!mine && m.id) ? ` · <button type="button" class="chat-report" data-report="${m.id}" style="border:0;background:none;padding:6px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;">Signaler</button>` : ''}</div>
       </div>`;
   }).join('');
+  box.querySelectorAll('[data-report]').forEach(b=> b.addEventListener('click', ()=> reportMessage(b.dataset.report)));
   if(wasNearBottom) box.scrollTop = box.scrollHeight;
+}
+/* Signalement d'un message : il arrive dans Profil → Modération. */
+function reportMessage(id){
+  if(!confirm('Signaler ce message à la modération ?')) return;
+  requireProfile(async ()=>{
+    const { error } = await sb.from('reports').insert({ target_type:'message', target_id:String(id), user_id: await getMyUid() });
+    showToast(error ? 'Signalement impossible, réessaie' : 'Merci, la modération va regarder', error ? 'alert-triangle' : 'check-circle');
+  });
 }
 
 async function loadAndRenderChat(spot){
@@ -4778,7 +4833,8 @@ async function shareLink(title, text, lat, lon){
    ensuite renseigner horaires, tarifs, recrutement, essai gratuit et liens. */
 let CLUB_DETAILS = {};      // 'club_<id>' -> fiche
 let MY_CLAIMS = {};         // '<id>' -> statut de ma demande
-let IS_ADMIN = false;
+let IS_ADMIN = false;       // administrateur ou modérateur
+let IS_OWNER = false;       // administrateur : nomme les modérateurs et voit les e-mails
 /* Liste des salles d'un club sans doublons : deux salles à la même position
    (ou même adresse) n'en font qu'une, avec le nom le plus complet. */
 function dedupeGyms(list){
@@ -4817,15 +4873,25 @@ async function loadMyClaims(){
     const { data } = await sb.from('club_claims').select('club_id,status').eq('user_id', myUid);
     MY_CLAIMS = {}; (data||[]).forEach(c=>{ MY_CLAIMS[c.club_id] = c.status; });
     const { data: adm } = await sb.rpc('is_admin'); IS_ADMIN = !!adm;
-    if(IS_ADMIN){ refreshEsSnapshot(false); remindPendingClaims(); }
+    if(IS_ADMIN){ const { data: own } = await sb.rpc('is_owner'); IS_OWNER = !!own; refreshEsSnapshot(false); remindPending(); }
+    renderMySpotMsgs();
     loadSpotPhotos();
     syncFavoritesWithAccount();
   }catch(e){}
 }
-/* Prévient l'administrateur, à l'ouverture de l'appli, que des clubs attendent une réponse. */
-async function remindPendingClaims(){
-  const { count } = await sb.from('club_claims').select('id', { count:'exact', head:true }).eq('status','pending');
-  if(count) showToast(`${count} demande${count>1?'s':''} de club à valider dans Profil`, 'shield-check');
+/* Ce qui attend une réponse de la modération : pastille sur l'onglet Profil, et rappel à l'ouverture de l'appli. */
+let MOD_COUNT = 0;
+async function countPending(){
+  const n = (t, f)=>{ const q = sb.from(t).select('id', { count:'exact', head:true }); return (f ? f(q) : q.eq('status', 'pending')).then(r=> r.count || 0); };
+  const all = await Promise.all([n('club_claims'), n('user_spots'), n('spot_photos'), n('annonces'), n('reports', q=> q),
+    n('spot_messages', q=> q.eq('from_admin', false).is('read_at', null))]);
+  MOD_COUNT = IS_ADMIN ? all.reduce((a, b)=> a + b, 0) : 0;
+  paintNavDot();
+  return MOD_COUNT;
+}
+async function remindPending(){
+  const n = await countPending();
+  if(n) showToast(`${n} élément${n > 1 ? 's' : ''} à traiter dans Profil`, 'shield-check');
 }
 /* Logo, contact et gymnase donnés par le club : ils remplacent ceux de l'annuaire.
    Les valeurs d'origine restent dans c._base, pour revenir en arrière si le club les retire. */
@@ -5174,22 +5240,25 @@ function claimProposalHTML(c){
   if(p.logo && CLUB_LOGO_RE.test(p.logo)) out.push(`<img src="${p.logo}" alt="Logo proposé" style="width:64px;height:64px;border-radius:12px;border:1px solid var(--line);margin-top:6px;background:#fff;">`);
   return out.join('');
 }
-/* Panneau de modération (visible uniquement par l'administrateur) */
+/* Panneau de modération (administrateur et modérateurs) */
 async function renderAdminPanel(){
   const box = document.getElementById('admin-panel'); if(!box) return;
   if(!SB_ON || !IS_ADMIN){ box.innerHTML = ''; return; }
   const since = new Date(Date.now() - 30*864e5).toISOString().slice(0,10);
   if(!ES_SNAP_INFO) await getEsSnapshot(false);
-  const [{ data: claims }, { data: spotsP }, { data: views }] = await Promise.all([
+  const [{ data: claims }, spotsP, { data: views }, { count: annN }, reportsP] = await Promise.all([
     sb.from('club_claims').select('id,club_id,role,message,contact_email,created_at,proposal').eq('status','pending').order('created_at'),
-    sb.from('user_spots').select('id,name,city,type_surface,latitude,longitude,created_at').eq('status','pending').order('created_at'),
-    sb.from('page_views').select('day,kind,views').gte('day', since)
+    loadAdminSpots(),
+    sb.from('page_views').select('day,kind,views').gte('day', since),
+    sb.from('annonces').select('id', { count:'exact', head:true }).eq('status','pending'),
+    loadReports()
   ]);
+  if(!IS_ADMIN){ box.innerHTML = ''; return; } /* déconnexion pendant le chargement */
   const photosP = Object.values(SPOT_PHOTOS).flat().filter(p=> p.status === 'pending');
-  const spotOfKey = k => spots.find(x=> ovKey(x) === k);
+  const spotOfKey = k => spots.find(x=> ovKey(x) === k) || (us=> us && { name:us.name, city:us.city })(spotsP.find(x=> 'us_' + x.id === k));
   const today = new Date().toISOString().slice(0,10), weekAgo = new Date(Date.now() - 7*864e5).toISOString().slice(0,10);
   const sum = f => (views||[]).filter(f).reduce((a,v)=>a+v.views,0);
-  const statsHTML = `<div class="filter-section-label" style="padding:4px 0 8px;">Visites (sans cookie)</div>
+  const statsHTML = `<div class="filter-section-label" style="padding:14px 0 8px;">Visites (sans cookie)</div>
     <div class="admin-item" style="display:flex;justify-content:space-between;gap:8px;text-align:center;">
       <div><b style="font-size:20px">${sum(v=>v.day===today)}</b><br><span style="color:var(--text-mid);font-size:12px">aujourd'hui</span></div>
       <div><b style="font-size:20px">${sum(v=>v.day>weekAgo)}</b><br><span style="color:var(--text-mid);font-size:12px">7 jours</span></div>
@@ -5197,22 +5266,31 @@ async function renderAdminPanel(){
       <div><b style="font-size:20px">${sum(v=>v.kind==='club'||v.kind==='dep')}</b><br><span style="color:var(--text-mid);font-size:12px">via Google</span></div>
     </div>` + usageStatsHTML(views||[], weekAgo);
   const clubName = id => (clubs.find(c=>c.id==='club_'+id)||{}).name || id;
-  box.innerHTML = statsHTML + `<div class="filter-section-label" style="padding:4px 0 8px;">Modération</div>` +
-    ((claims||[]).length || (spotsP||[]).length || photosP.length ? '' : `<div class="profile-note">Rien à valider pour l'instant.</div>`) +
+  box.innerHTML = `<div class="filter-section-label" style="padding:14px 0 8px;">Modération · ${IS_OWNER ? 'administrateur' : 'modérateur'}</div>
+    <button class="btn-ghost" id="mb-open" type="button" style="width:100%;justify-content:center;min-height:44px;margin-bottom:10px;"><i data-lucide="users" width="17" height="17"></i> ${IS_OWNER ? 'Inscrits et modérateurs' : 'Inscrits'}</button>` +
+    reportsP.map(r=>`<div class="admin-item"><b>Message signalé${r.n > 1 ? ' ' + r.n + ' fois' : ''}</b>${r.msg ? `<br>${esc(r.author)} · ${rcAgo(r.msg.created_at)}<div class="sm-b" style="margin-top:6px;">${esc(r.msg.body)}</div>
+      <div class="row"><button data-rep="${esc(r.id)}">Garder</button><button class="ok" data-rep="${esc(r.id)}" data-hide="1">Masquer</button></div>`
+      : `<br><span style="color:var(--text-mid)">Message déjà supprimé.</span><div class="row"><button data-rep="${esc(r.id)}">Classer</button></div>`}</div>`).join('') +
+    (annN ? `<div class="admin-item"><b>${annN} annonce${annN > 1 ? 's' : ''} de recrutement à valider</b><div class="row"><button id="adm-annonces">Ouvrir Recrutement</button></div></div>` : '') +
+    ((claims||[]).length || spotsP.some(s=> s.status === 'pending' || s.unread) || photosP.length || annN || reportsP.length ? '' : `<div class="profile-note">Rien à valider pour l'instant.</div>`) +
     (claims||[]).map(c=>`<div class="admin-item"><b>Gestion : ${esc(clubName(c.club_id))}</b><br>${esc(c.role||'')} · ${esc(c.contact_email||'')}<br><span style="color:var(--text-mid)">${esc(c.message||'')}</span>${claimProposalHTML(c)}
       <div class="row"><button data-claim-open="${esc(c.club_id)}">Voir la fiche</button><button data-claim="${c.id}" data-st="rejected">Refuser</button><button class="ok" data-claim="${c.id}" data-st="approved">Valider</button></div></div>`).join('') +
-    (spotsP||[]).map(s=>`<div class="admin-item"><b>Terrain : ${esc(s.name)}</b><br>${esc(s.city)} · ${esc((SURFACE_META[s.type_surface]||{}).label||s.type_surface)} · <a href="https://www.google.com/maps/search/?api=1&query=${s.latitude},${s.longitude}" target="_blank" rel="noopener">voir la position</a>
-      <div class="row"><button data-spot="${s.id}" data-st="rejected">Refuser</button><button class="ok" data-spot="${s.id}" data-st="approved">Publier</button></div></div>`).join('') +
     photosP.map(p=>{ const sp = spotOfKey(p.spot_key); return `<div class="admin-item"><b>Photo : ${esc(sp ? sp.name : p.spot_key)}</b>${sp ? ' · ' + esc(sp.city || '') : ''}
       <img src="${esc(photoUrl(p))}" alt="" loading="lazy" style="display:block;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:6px;">
-      <div class="row"><button data-ph="${p.id}" data-pa="delete">Refuser</button>${sp ? `<button data-ph-open="${esc(sp.id)}">Voir</button>` : ''}<button class="ok" data-ph="${p.id}" data-pa="approve">Valider</button></div></div>`; }).join('') +
+      <div class="row"><button data-ph="${p.id}" data-pa="delete">Refuser</button>${sp && sp.id ? `<button data-ph-open="${esc(sp.id)}">Voir</button>` : ''}<button class="ok" data-ph="${p.id}" data-pa="approve">Valider</button></div></div>`; }).join('') +
+    `<div class="filter-section-label" style="padding:14px 0 8px;">Terrains proposés</div><div id="us-list"></div>` +
     `<div class="profile-note" style="margin-top:10px;">Pour modifier, déplacer ou supprimer un point : ouvre sa fiche sur la carte, la rubrique « Administration » est en bas.</div>` +
-    adminOverridesHTML() + adminTrashHTML() +
+    adminOverridesHTML() + adminTrashHTML() + statsHTML +
     `<div class="filter-section-label" style="padding:14px 0 8px;">Terrains extérieurs (ministère des Sports)</div>
      <div class="admin-item">${ES_SNAP_INFO ? `Copie enregistrée : <b>${ES_SNAP_INFO.n} terrains</b>, mise à jour le ${esc(String(ES_SNAP_INFO.updated_at).slice(0,10).split('-').reverse().join('/'))}.` : 'Aucune copie enregistrée pour l’instant.'}
        <div style="color:var(--text-mid);font-size:12.5px;margin-top:4px;">Elle se met à jour toute seule chaque mois quand un administrateur ouvre l’appli.</div>
        <div class="row"><button class="ok" id="es-refresh-btn">Mettre à jour maintenant</button></div></div>`;
+  paintAdminSpots();
+  countPending();
   refreshIcons();
+  document.getElementById('mb-open').addEventListener('click', openMembers);
+  const annBtn = document.getElementById('adm-annonces'); if(annBtn) annBtn.addEventListener('click', ()=> openRecru());
+  box.querySelectorAll('[data-rep]').forEach(b=> b.addEventListener('click', ()=>{ b.disabled = true; closeReport(b.dataset.rep, !!b.dataset.hide); }));
   const esBtn = document.getElementById('es-refresh-btn');
   if(esBtn) esBtn.addEventListener('click', async ()=>{
     esBtn.disabled = true; esBtn.textContent = 'Téléchargement…';
@@ -5233,8 +5311,291 @@ async function renderAdminPanel(){
     if(b.dataset.st==='approved') await loadClubDetails();
     renderAdminPanel();
   }));
-  box.querySelectorAll('[data-spot]').forEach(b=>b.addEventListener('click', async ()=>{ await sb.from('user_spots').update({ status:b.dataset.st }).eq('id', b.dataset.spot); showToast(b.dataset.st==='approved'?'Terrain publié':'Terrain refusé','check-circle'); renderAdminPanel(); if(b.dataset.st==='approved') loadUserSpots(); }));
 }
+/* ===================== INSCRITS ET MODÉRATEURS =====================
+   admin_members ne donne les e-mails complets, les favoris et les identifiants qu'à l'administrateur ;
+   lui seul peut nommer ou retirer un modérateur (set_moderator). */
+let MB = { list:[], full:false, f:'new', q:'', n:20 };
+const MB_F = { new:()=> true, active:m=> m.seen && new Date(m.seen) > Date.now() - 7*864e5, spots:m=> m.spots > 0, mods:m=> !!m.role };
+async function openMembers(){
+  openClubAdmin('Inscrits', '<div class="cs-empty">Chargement…</div>');
+  const { data, error } = await sb.rpc('admin_members');
+  if(document.getElementById('clubadmin-title').textContent !== 'Inscrits') return;
+  const body = document.getElementById('clubadmin-body');
+  if(error || !data){ body.innerHTML = '<div class="cs-empty">Liste indisponible, réessaie plus tard.</div>'; return; }
+  MB = { list: data.members || [], full: data.full, f:'new', q:'', n:20 };
+  const L = MB.list, wk = Date.now() - 7*864e5;
+  body.innerHTML = `<div class="mb-n"><div><b>${L.length}</b>inscrits</div><div><b>${L.filter(m=> new Date(m.joined) > wk).length}</b>en 7 jours</div><div><b id="mb-mods"></b>modération</div></div>
+    <input class="form-input" id="mb-q" type="search" placeholder="Chercher un prénom ou un e-mail" aria-label="Chercher un inscrit" autocomplete="off">
+    <div class="us-f" style="margin-top:10px;">${[['new','Récents'],['active','Actifs (7 j)'],['spots','Avec terrain'],['mods','Modération']].map(([k,l])=>`<button type="button" data-mbf="${k}">${l}</button>`).join('')}</div>
+    <div id="mb-list"></div>
+    <div class="rc-sub" style="margin-top:10px;">${MB.full ? 'Un modérateur peut valider ou refuser les terrains, photos, annonces, demandes de club et signalements, et modifier la carte. Il ne voit pas les e-mails complets de cette liste. ' : ''}Données personnelles : ne les partage pas.</div>`;
+  document.getElementById('mb-q').addEventListener('input', e=>{ MB.q = e.target.value; MB.n = 20; paintMembers(); });
+  body.querySelectorAll('[data-mbf]').forEach(b=> b.addEventListener('click', ()=>{ MB.f = b.dataset.mbf; MB.n = 20; paintMembers(); }));
+  paintMembers();
+}
+function paintMembers(){
+  const box = document.getElementById('mb-list'); if(!box) return;
+  document.querySelectorAll('[data-mbf]').forEach(b=> b.setAttribute('aria-pressed', b.dataset.mbf === MB.f));
+  document.getElementById('mb-mods').textContent = MB.list.filter(m=> m.role).length;
+  const q = norm(MB.q.trim()), l = MB.list.filter(m=> MB_F[MB.f](m) && (!q || norm((m.name || '') + ' ' + (m.email || '')).includes(q)));
+  const btn = m=> !MB.full || m.role === 'owner' ? '' : `<div class="rc-acts"><button type="button" data-mb-mod="${esc(m.id)}">${m.role ? 'Retirer de la modération' : 'Nommer modérateur'}</button></div>`;
+  box.innerHTML = l.slice(0, MB.n).map(m=>{
+    const pic = m.avatar && /^https:\/\/[^'"()\s]+$/.test(m.avatar), fav = (m.favs || []).length;
+    return `<div class="mb-l"><div class="mb-a"${pic ? ` style="background-image:url('${esc(m.avatar)}')"` : ''}>${pic ? '' : esc((m.name || m.email || '?').charAt(0).toUpperCase())}</div>
+      <div style="min-width:0;"><b>${esc(m.name || 'Sans prénom')}</b>${m.role ? ` <span class="us-st approved">${m.role === 'owner' ? 'Administrateur' : 'Modérateur'}</span>` : ''}<br><span class="mu">${esc(m.email || '')}</span><br>
+      <span class="mu">Inscription ${rcAgo(m.joined)} · ${m.seen ? 'activité ' + rcAgo(m.seen) : 'jamais connecté'}${m.spots ? ` · ${m.spots} terrain${m.spots > 1 ? 's' : ''}` : ''}${fav ? ` · ${fav} favori${fav > 1 ? 's' : ''}` : ''}</span>${btn(m)}</div></div>`; }).join('') || '<div class="cs-empty">Personne ici.</div>';
+  box.querySelectorAll('[data-mb-mod]').forEach(b=> b.addEventListener('click', async ()=>{
+    const m = MB.list.find(x=> x.id === b.dataset.mbMod), on = !m.role, who = m.name || m.email;
+    if(!confirm(on ? `Donner à ${who} (${m.email}) les droits de modération ?` : `Retirer ${who} de la modération ?`)) return;
+    b.disabled = true;
+    const { error } = await sb.rpc('set_moderator', { p_user: m.id, p_on: on });
+    if(error){ b.disabled = false; showToast('Changement impossible, réessaie', 'alert-circle'); return; }
+    m.role = on ? 'mod' : null;
+    showToast(on ? who + ' est modérateur' : who + ' n’est plus modérateur', 'shield-check');
+    paintMembers();
+  }));
+  if(l.length > MB.n){
+    box.insertAdjacentHTML('beforeend', `<button class="btn-ghost" id="mb-more" style="width:100%;justify-content:center;margin-top:8px;">Voir plus (${l.length - MB.n})</button>`);
+    document.getElementById('mb-more').addEventListener('click', ()=>{ MB.n += 20; paintMembers(); });
+  }
+}
+/* ===================== SIGNALEMENTS ===================== */
+async function loadReports(){
+  const { data } = await sb.from('reports').select('target_id').eq('target_type', 'message').order('created_at').limit(200);
+  const ids = [...new Set((data || []).map(r=> r.target_id))].filter(x=> /^\d+$/.test(x)); if(!ids.length) return [];
+  const { data: msgs } = await sb.from('chat_messages').select('id,body,created_at,profiles(display_name)').in('id', ids);
+  return ids.map(id=>{ const msg = (msgs || []).find(m=> String(m.id) === id);
+    return { id, msg, n: data.filter(r=> r.target_id === id).length, author: (msg && msg.profiles && msg.profiles.display_name) || 'Joueur' }; });
+}
+async function closeReport(id, hide){
+  let error = null;
+  if(hide) error = (await sb.from('chat_messages').update({ hidden:true }).eq('id', id)).error;
+  if(!error) error = (await sb.from('reports').delete().eq('target_type', 'message').eq('target_id', id)).error;
+  showToast(error ? 'Action impossible, réessaie' : hide ? 'Message masqué' : 'Signalement classé', error ? 'alert-circle' : 'check-circle');
+  renderAdminPanel();
+}
+/* ===================== TERRAINS PROPOSÉS ET MESSAGES AVEC LEUR AUTEUR =====================
+   Table spot_messages : BasketSpot écrit en premier, l'auteur répond dans Profil, avec une photo s'il veut.
+   Les messages de BasketSpot n'enregistrent jamais le compte du modérateur. */
+const SM_TPL = [
+  ['photo','Une photo', n=> `Bonjour, merci d'avoir proposé « ${n} » ! Aurais-tu une photo du terrain ? Elle aidera les autres joueurs à le trouver.`],
+  ['adresse',"L'adresse exacte", n=> `Bonjour, merci d'avoir proposé « ${n} » ! Peux-tu nous donner l'adresse exacte, ou un repère proche pour trouver le terrain ?`],
+  ['infos','Paniers, éclairage, accès', n=> `Bonjour, merci d'avoir proposé « ${n} » ! Quelques précisions nous aideraient : combien de paniers, et ont-ils des filets ? Le terrain est-il éclairé le soir ? L'accès est-il libre et gratuit ?`],
+  ['approved','Terrain publié', n=> `Bonjour, ton terrain « ${n} » est maintenant visible sur la carte BasketSpot. Merci pour ta contribution !`],
+  ['rejected','Terrain refusé', n=> `Bonjour, merci d'avoir proposé « ${n} ». Nous n'avons pas pu le publier pour le moment. Si tu as plus d'informations sur ce terrain, réponds à ce message.`]
+];
+let AS = { list:[], f:'all', n:8, error:false };
+const AS_ST = { pending:'En attente', approved:'Publié', rejected:'Refusé' };
+let SM = null, MY_UNREAD = 0;
+function resetModeration(){
+  AS.list = []; MOD_COUNT = 0; MY_UNREAD = 0;
+  closeSpotMsg(); renderMySpotMsgs(); paintNavDot();
+  document.getElementById('open-alerts').style.display = 'none';
+}
+async function loadAdminSpots(){
+  const cols = 'id,name,city,type_surface,latitude,longitude,status,created_at,created_by,spot_messages(from_admin,read_at,created_at)';
+  const [a, b] = await Promise.all([
+    sb.from('user_spots').select(cols).eq('status', 'pending').order('created_at', { ascending:false }),
+    sb.from('user_spots').select(cols).neq('status', 'pending').order('created_at', { ascending:false }).limit(60)
+  ]);
+  const list = (a.data || []).concat(b.data || []), names = {};
+  const ids = [...new Set(list.map(s=> s.created_by).filter(Boolean))];
+  if(ids.length){ const { data } = await sb.from('profiles').select('id,display_name').in('id', ids); (data || []).forEach(p=>{ names[p.id] = p.display_name; }); }
+  list.forEach(s=>{
+    const m = (s.spot_messages || []).slice().sort((x,y)=> x.created_at < y.created_at ? -1 : 1);
+    s.author = names[s.created_by] || 'compte sans prénom';
+    s.unread = m.filter(x=> !x.from_admin && !x.read_at).length;
+    s.last = m[m.length - 1] || null;
+  });
+  AS.list = list; AS.error = !!(a.error || b.error);
+  return list;
+}
+function paintAdminSpots(){
+  const box = document.getElementById('us-list'); if(!box) return;
+  /* Réponse non lue d'abord, puis en attente, puis du plus récent au plus ancien. */
+  const rank = s=> s.unread ? 0 : s.status === 'pending' ? 1 : 2;
+  const all = AS.list.filter(s=> AS.f === 'all' || s.status === AS.f).sort((a,b)=> rank(a) - rank(b) || (a.created_at < b.created_at ? 1 : -1));
+  const talk = s=> s.unread ? '' : !s.last ? 'pas encore contacté' : s.last.from_admin ? 'contacté ' + rcAgo(s.last.created_at) : 'a répondu ' + rcAgo(s.last.created_at);
+  box.innerHTML = `<div class="us-f">${[['all','Tous'],['pending','En attente'],['approved','Publiés'],['rejected','Refusés']].map(([k,l])=>`<button type="button" data-usf="${k}" aria-pressed="${AS.f === k}">${l}</button>`).join('')}</div>` +
+    (all.slice(0, AS.n).map(s=>{
+      const ph = (SPOT_PHOTOS['us_' + s.id] || [])[0], onMap = s.status === 'approved' && spots.some(x=> x.id === 'us_' + s.id);
+      return `<div class="admin-item"><div class="us-top">
+        <div class="us-im"${ph ? ` style="background-image:url('${esc(photoUrl(ph))}')"` : ''}>${ph ? '' : 'Sans photo'}</div>
+        <div style="flex:1;min-width:0;"><b>${esc(s.name)}</b> <span class="us-st ${s.status}">${AS_ST[s.status] || ''}</span><br>${esc(s.city)} · ${esc((SURFACE_META[s.type_surface]||{}).label||s.type_surface)}<br>
+        <span style="color:var(--text-mid)">${esc(s.author)} · ${rcAgo(s.created_at)}${talk(s) ? ' · ' + talk(s) : ''}</span></div></div>
+        <div class="row">${onMap ? `<button data-us-open="${s.id}">Voir</button>` : `<a class="us-see" href="https://www.google.com/maps/search/?api=1&query=${s.latitude},${s.longitude}" target="_blank" rel="noopener">Voir la position</a>`}<button data-smsg="${s.id}">${s.unread ? `Lire la réponse<span class="sm-badge">${s.unread}</span>` : 'Contacter'}</button></div>
+        ${s.status === 'pending' ? `<div class="row"><button data-spot="${s.id}" data-st="rejected">Refuser</button><button class="ok" data-spot="${s.id}" data-st="approved">Publier</button></div>` : ''}</div>`;
+    }).join('') || `<div class="profile-note">${AS.error ? 'Liste indisponible, réessaie plus tard.' : 'Aucun terrain ici.'}</div>`) +
+    (all.length > AS.n ? `<button class="btn-ghost" id="us-more" style="width:100%;justify-content:center;">Voir plus (${all.length - AS.n})</button>` : '');
+  box.querySelectorAll('[data-usf]').forEach(b=> b.addEventListener('click', ()=>{ AS.f = b.dataset.usf; AS.n = 8; paintAdminSpots(); }));
+  const more = document.getElementById('us-more'); if(more) more.addEventListener('click', ()=>{ AS.n += 10; paintAdminSpots(); });
+  box.querySelectorAll('[data-us-open]').forEach(b=> b.addEventListener('click', ()=>{
+    const s = spots.find(x=> x.id === 'us_' + b.dataset.usOpen); if(!s) return;
+    switchView('map'); map.setView([s.latitude, s.longitude], 15); openSheet(s.id);
+  }));
+  box.querySelectorAll('[data-smsg]').forEach(b=> b.addEventListener('click', ()=> openSpotMsg(b.dataset.smsg, true)));
+  box.querySelectorAll('[data-spot]').forEach(b=> b.addEventListener('click', async ()=>{
+    b.disabled = true;
+    const { error } = await sb.from('user_spots').update({ status:b.dataset.st }).eq('id', b.dataset.spot);
+    if(error){ b.disabled = false; showToast('Action impossible, réessaie', 'alert-circle'); return; }
+    showToast(b.dataset.st === 'approved' ? 'Terrain publié' : 'Terrain refusé', 'check-circle');
+    openSpotMsg(b.dataset.spot, true, b.dataset.st);
+    if(b.dataset.st === 'approved') await loadUserSpots();
+    renderAdminPanel();
+  }));
+}
+/* Pastille rouge sur l'onglet Profil : messages reçus et, pour la modération, ce qui reste à traiter. */
+function paintNavDot(){
+  const n = myUid ? MY_UNREAD + MOD_COUNT : 0;
+  const btn = document.querySelector('.nav-btn[data-view="profile"]');
+  let d = btn.querySelector('.nav-dot');
+  if(!n){ if(d) d.remove(); return; }
+  if(!d){ d = document.createElement('span'); d.className = 'nav-dot'; btn.appendChild(d); }
+  d.textContent = n > 9 ? '9+' : n;
+}
+/* Profil de l'auteur : une ligne par terrain au sujet duquel BasketSpot lui a écrit. */
+async function renderMySpotMsgs(){
+  const box = document.getElementById('my-spot-msgs');
+  if(!SB_ON || !myUid){ box.innerHTML = ''; return; }
+  const uid = myUid;
+  const { data } = await sb.from('user_spots').select('id,name,spot_messages(from_admin,read_at)').eq('created_by', uid);
+  if(uid !== myUid) return;
+  const rows = (data || []).filter(s=> s.spot_messages.length).map(s=> ({ id:s.id, name:s.name, n:s.spot_messages.filter(m=> m.from_admin && !m.read_at).length }));
+  MY_UNREAD = rows.reduce((t,s)=> t + s.n, 0);
+  paintNavDot();
+  box.innerHTML = rows.map(s=>`<div class="settings-item" data-mysm="${s.id}" role="button" tabindex="0" style="cursor:pointer;"><div class="left"><i data-lucide="message-circle" width="17" height="17"></i><span>Message de BasketSpot<br><small style="color:var(--text-mid)">${esc(s.name)}</small></span></div>${s.n ? `<span class="sm-badge">${s.n}</span>` : '<i data-lucide="chevron-right" width="17" height="17" style="color:var(--text-low)"></i>'}</div>`).join('');
+  box.querySelectorAll('[data-mysm]').forEach(b=>{
+    b.addEventListener('click', ()=> openSpotMsg(b.dataset.mysm, false));
+    b.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); b.click(); } });
+  });
+  refreshIcons();
+}
+/* asAdmin : true / false, ou null pour le déduire (lien d'une notification). tpl : message prérempli. */
+async function openSpotMsg(id, asAdmin, tpl){
+  const body = document.getElementById('smsg-body');
+  document.getElementById('smsg-title').textContent = 'Messages';
+  body.innerHTML = '<div class="cs-empty">Chargement…</div>';
+  document.getElementById('smsg-backdrop').classList.add('show');
+  const { data: spot } = await sb.from('user_spots').select('id,name,city,status,created_by').eq('id', id).maybeSingle();
+  if(!spot || !(IS_ADMIN || spot.created_by === myUid)){
+    body.innerHTML = '<div class="cs-empty">Conversation introuvable. Vérifie que tu es connecté avec le bon compte.</div>'; return;
+  }
+  if(asAdmin == null) asAdmin = spot.created_by !== myUid;
+  let author = '';
+  if(asAdmin){ const { data: p } = await sb.from('profiles').select('display_name').eq('id', spot.created_by).maybeSingle(); author = p ? p.display_name : ''; }
+  SM = { spot, asAdmin, author };
+  document.getElementById('smsg-title').textContent = spot.name;
+  const t = SM_TPL.find(x=> x[0] === tpl);
+  await renderSpotMsg(t ? t[2](spot.name) : '');
+}
+function closeSpotMsg(){ SM = null; document.getElementById('smsg-backdrop').classList.remove('show'); }
+async function fetchSpotMsgs(cur){
+  const { data, error } = await sb.from('spot_messages').select('id,from_admin,body,created_at,read_at,pushed_at').eq('spot_id', cur.spot.id).order('created_at');
+  return error ? null : (data || []);
+}
+/* Dessine le fil et marque comme lus les messages reçus : c'est ce qui évite une notification
+   quand la personne est déjà dans la discussion. */
+async function paintSpotThread(cur, msgs){
+  const el = document.getElementById('sm-thread'); if(!el || SM !== cur) return;
+  const { spot, asAdmin } = cur, photos = SPOT_PHOTOS['us_' + spot.id] || [];
+  const sig = JSON.stringify([msgs, photos]);
+  if(sig === cur.sig) return;
+  const grew = cur.count != null && msgs.length > cur.count;
+  cur.sig = sig; cur.count = msgs.length;
+  const state = m=> m.read_at ? ' · lu' : m.pushed_at ? ' · notification envoyée' : ' · pas encore lu';
+  const items = msgs.map(m=>({ t:m.created_at, h:`<div class="sm-b${m.from_admin === asAdmin ? ' me' : ''}">${esc(m.body)}<small>${m.from_admin ? 'BasketSpot' : esc(asAdmin ? (cur.author || 'Auteur') : 'Toi')} · ${rcAgo(m.created_at)}${asAdmin && m.from_admin ? state(m) : ''}</small></div>` }))
+    .concat(photos.map(p=>({ t:p.created_at, h:`<div class="sm-ph"><img src="${esc(photoUrl(p))}" alt="Photo du terrain" loading="lazy"><span>${p.status === 'pending' ? 'Photo en attente de validation' : 'Photo validée'}</span>${asAdmin && p.status === 'pending' ? `<div class="rc-acts"><button data-smp="${p.id}" data-a="delete">Refuser</button><button class="pri" data-smp="${p.id}" data-a="approve">Valider</button></div>` : ''}</div>` })))
+    .sort((a,b)=> a.t < b.t ? -1 : 1);
+  el.innerHTML = items.map(x=> x.h).join('') || '<div class="cs-empty">Pas encore de message.</div>';
+  el.querySelectorAll('[data-smp]').forEach(b=> b.addEventListener('click', async ()=>{ const p = photos.find(x=> x.id === b.dataset.smp); if(p){ await spotPhotoAction(null, p, b.dataset.a); paintSpotThread(cur, msgs); } }));
+  if(grew && el.lastElementChild) el.lastElementChild.scrollIntoView({ block:'nearest' });
+  if(document.visibilityState === 'visible' && msgs.some(m=> m.from_admin !== asAdmin && !m.read_at)){
+    const { error } = await sb.rpc('spot_messages_read', { p_spot: spot.id, p_as_admin: asAdmin });
+    if(!error){ if(asAdmin) renderAdminPanel(); else renderMySpotMsgs(); }
+  }
+}
+async function pollSpotMsg(){
+  const cur = SM; if(!cur || document.visibilityState !== 'visible') return;
+  const msgs = await fetchSpotMsgs(cur);
+  if(msgs && SM === cur) paintSpotThread(cur, msgs);
+}
+async function renderSpotMsg(draft){
+  const cur = SM, { spot, asAdmin } = cur, body = document.getElementById('smsg-body');
+  const msgs = await fetchSpotMsgs(cur);
+  if(SM !== cur) return;
+  if(!msgs){ body.innerHTML = '<div class="cs-empty">Messages indisponibles pour le moment.</div>'; return; }
+  const canWrite = asAdmin || msgs.some(m=> m.from_admin);
+  const bell = !asAdmin && !PUSH.msg && !pushBlockedMsg();
+  body.innerHTML = `<div class="rc-sub">${asAdmin ? `Proposé par ${esc(cur.author || 'un compte sans prénom')} · ${esc(spot.city || '')}` : 'Terrain que tu as proposé'}</div>
+    <div class="sm-thread" id="sm-thread" aria-live="polite"></div>
+    ${asAdmin ? `<div class="rc-acts" style="margin-bottom:10px;">${SM_TPL.map(x=>`<button type="button" data-smt="${x[0]}">${x[1]}</button>`).join('')}</div>` : ''}
+    ${canWrite ? `<label for="sm-msg">Ton message</label><textarea class="form-input" id="sm-msg" maxlength="1000" rows="5">${esc(draft || '')}</textarea>
+    <div class="rc-sub" style="margin-top:6px;">${asAdmin ? 'Signé BasketSpot, sans ton nom. La personne le voit dans son Profil, et reçoit une notification si elle l’a autorisée.' : 'Seule l’équipe BasketSpot lit ta réponse.'}</div>
+    <div id="sm-err" aria-live="polite" style="color:var(--danger);font-size:12px;min-height:14px;margin-top:6px;"></div>
+    <button class="submit-btn" id="sm-send">Envoyer</button>` : ''}
+    ${asAdmin ? '' : `<button class="btn-ghost" id="sm-photo" style="width:100%;justify-content:center;margin-top:8px;"><i data-lucide="camera" width="16" height="16"></i> Ajouter une photo</button><input type="file" id="sm-file" accept="image/*" hidden>`}
+    ${bell ? `<button class="btn-ghost" id="sm-bell" style="width:100%;justify-content:center;margin-top:8px;"><i data-lucide="bell" width="16" height="16"></i> Me prévenir des prochains messages</button>` : ''}`;
+  refreshIcons();
+  cur.sig = null; cur.count = null;
+  paintSpotThread(cur, msgs);
+  body.querySelectorAll('[data-smt]').forEach(b=> b.addEventListener('click', ()=>{ const e = document.getElementById('sm-msg'); e.value = SM_TPL.find(x=> x[0] === b.dataset.smt)[2](spot.name); e.focus(); }));
+  const bl = document.getElementById('sm-bell');
+  if(bl) bl.addEventListener('click', async ()=>{ if(await setPushFor('msg', true)) bl.remove(); });
+  const send = document.getElementById('sm-send');
+  if(send) send.addEventListener('click', async ()=>{
+    const inp = document.getElementById('sm-msg'), txt = inp.value.trim(), err = document.getElementById('sm-err');
+    if(txt.length < 2){ err.textContent = 'Écris un message.'; return; }
+    send.disabled = true; err.textContent = '';
+    const { error: e } = await sb.from('spot_messages').insert({ spot_id: spot.id, from_admin: asAdmin, sender_id: asAdmin ? null : myUid, body: txt });
+    send.disabled = false;
+    if(e){ err.textContent = /Trop de demandes/.test(e.message) ? 'Trop de messages aujourd’hui, réessaie demain.' : 'Envoi impossible, réessaie.'; return; }
+    inp.value = '';
+    showToast('Message envoyé', 'send');
+    await pollSpotMsg();
+    if(asAdmin) renderAdminPanel();
+  });
+  const ph = document.getElementById('sm-photo'), file = document.getElementById('sm-file');
+  if(ph){
+    ph.addEventListener('click', ()=> file.click());
+    file.addEventListener('change', async ()=>{
+      const f = file.files[0]; if(!f) return;
+      ph.disabled = true;
+      const ok = await sendSpotPhoto('us_' + spot.id, f);
+      ph.disabled = false; file.value = '';
+      if(ok) pollSpotMsg();
+    });
+  }
+}
+setInterval(pollSpotMsg, 4000);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible' && myUid){ pollSpotMsg(); renderMySpotMsgs(); } });
+document.getElementById('smsg-close').addEventListener('click', closeSpotMsg);
+document.getElementById('smsg-backdrop').addEventListener('click', e=>{ if(e.target.id === 'smsg-backdrop') closeSpotMsg(); });
+/* Notifications sur cet appareil. kind : 'msg' (messages de BasketSpot) ou 'admin' (alertes de modération). */
+async function setPushFor(kind, on){
+  try{
+    const sub = await pushSubscription(on);
+    if(!sub && on){ showToast(pushBlockedMsg() || 'Notifications non activées', 'bell-off'); return false; }
+    if(sub){
+      const j = sub.toJSON();
+      const { error } = await sb.rpc(kind === 'admin' ? 'push_admin' : 'push_link', { p_endpoint: sub.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: on });
+      if(error) throw error;
+    }
+    PUSH[kind] = on; savePushLocal();
+    if(sub && !PUSH.msg && !PUSH.admin && !PUSH.follows.length) await sub.unsubscribe();
+    showToast(on ? 'Notifications activées sur cet appareil' : 'Notifications coupées', on ? 'bell' : 'bell-off');
+    return true;
+  }catch(e){ showToast('Notifications indisponibles pour le moment', 'alert-circle'); return false; }
+}
+function openAlerts(){
+  const msg = pushBlockedMsg(), row = (k, t, d)=>`<label class="pu-sw"><span>${t}<br><span style="color:var(--text-mid);font-size:12.5px;">${d}</span></span><input type="checkbox" data-pk="${k}" ${PUSH[k] ? 'checked' : ''} ${msg ? 'disabled' : ''}></label>`;
+  openClubAdmin('Notifications', `${msg ? `<div class="profile-note">${esc(msg)}</div>` : ''}
+    ${row('msg', 'Messages de BasketSpot', 'Au sujet des terrains que tu as proposés')}
+    ${IS_ADMIN ? row('admin', 'Alertes de modération', 'Terrains, réponses, photos, annonces, demandes de club, signalements') : ''}`);
+  document.querySelectorAll('#clubadmin-body [data-pk]').forEach(c=> c.addEventListener('change', async ()=>{ c.disabled = true; if(!(await setPushFor(c.dataset.pk, c.checked))) c.checked = !c.checked; c.disabled = false; }));
+}
+{ const oa = document.getElementById('open-alerts'); oa.addEventListener('click', openAlerts); oa.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openAlerts(); } }); }
+
 /* ===================== PHOTOS DES TERRAINS (beach, green, street) =====================
    Table spot_photos + stockage « spot-photos ». Une photo envoyée par un compte connecté reste
    « en attente » (visible par son auteur et les admins) jusqu'à validation. La miniature
@@ -5284,23 +5645,26 @@ function fitJpeg(file, max){
     img.src = url;
   });
 }
-async function uploadSpotPhoto(spot, file){
-  if(!SB_ON || !myProfile || !myUid) return;
+async function sendSpotPhoto(key, file){
+  if(!SB_ON || !myProfile || !myUid) return false;
   try{
     showToast('Envoi de la photo…', 'loader');
     const blob = await fitJpeg(file, 1600);
     const path = myUid + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg';
     const { error } = await sb.storage.from('spot-photos').upload(path, blob, { contentType:'image/jpeg', cacheControl:'31536000' });
     if(error) throw error;
-    const { error: e2 } = await sb.from('spot_photos').insert({ spot_key: ovKey(spot), path });
+    const { error: e2 } = await sb.from('spot_photos').insert({ spot_key: key, path });
     if(e2){ await sb.storage.from('spot-photos').remove([path]); throw e2; }
-    showToast(IS_ADMIN ? 'Photo ajoutée, à valider ci-dessous' : 'Merci ! La photo sera visible après validation', 'check-circle');
-    await loadSpotPhotos(); openSheet(spot.id);
+    showToast(IS_ADMIN ? 'Photo ajoutée, à valider' : 'Merci ! La photo sera visible après validation', 'check-circle');
+    await loadSpotPhotos();
+    return true;
   }catch(e){
     const m = String(e.message || e);
     showToast(/row-level|policy/i.test(m) ? 'Tu as déjà 10 photos en attente de validation' : 'Envoi impossible : ' + m, 'alert-circle');
+    return false;
   }
 }
+async function uploadSpotPhoto(spot, file){ if(await sendSpotPhoto(ovKey(spot), file)) openSheet(spot.id); }
 async function spotPhotoAction(spot, p, act){
   try{
     if(act === 'delete'){
@@ -5362,10 +5726,14 @@ function bindSpotPhotos(spot){
   file.addEventListener('change', ()=>{ const f = file.files && file.files[0]; if(f) uploadSpotPhoto(spot, f); });
 }
 /* ===================== NOTIFICATIONS DE MATCH =====================
-   Web Push : l'appareil s'abonne (clé VAPID publique ci-dessous) et envoie la liste des équipes suivies
+   Web Push : l'appareil s'abonne (clé publique donnée par la fonction « alertes ») et envoie la liste des équipes suivies
    à push_save. La fonction « push », lancée toutes les 30 min, envoie le rappel la veille (18h)
    et le score final. Stockage local : bs_push = { follows:[…], prefs:{ veille, score } }. */
-const VAPID_PUB = 'BCmJcV4jzy9bxbhCABnJ6TaVkswUGlTTlQeoOW4NRb8WXwI5--FBUCBoSqfEhZRiGYF2vr2Evw9pL0j0QxXXcRk';
+let pushKey = null;
+async function getPushKey(){
+  if(!pushKey){ const r = await fetch(SUPABASE_URL + '/functions/v1/alertes'); if(!r.ok) throw new Error('service indisponible'); pushKey = (await r.json()).key; }
+  return pushKey;
+}
 let PUSH = { follows:[], prefs:{ veille:true, score:true } };
 try{ const v = JSON.parse(localStorage.getItem('bs_push') || 'null'); if(v && Array.isArray(v.follows)) PUSH = Object.assign(PUSH, v); }catch(e){}
 function savePushLocal(){ try{ localStorage.setItem('bs_push', JSON.stringify(PUSH)); }catch(e){} renderPushCount(); }
@@ -5384,14 +5752,14 @@ async function pushSubscription(ask){
   if(Notification.permission === 'denied') return null;
   if(Notification.permission !== 'granted'){ if(!ask) return null; if(await Notification.requestPermission() !== 'granted') return null; }
   const reg = await navigator.serviceWorker.ready;
-  return (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64uToBytes(VAPID_PUB) });
+  return (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: b64uToBytes(await getPushKey()) });
 }
 async function syncPush(ask){
   if(!SB_ON) return false;
   try{
     const sub = await pushSubscription(ask);
     if(!sub) return false;
-    if(!PUSH.follows.length){ await sb.rpc('push_delete', { p_endpoint: sub.endpoint }); await sub.unsubscribe(); return true; }
+    if(!PUSH.follows.length){ await sb.rpc('push_delete', { p_endpoint: sub.endpoint }); if(!PUSH.msg && !PUSH.admin) await sub.unsubscribe(); return true; }
     const j = sub.toJSON();
     const { error } = await sb.rpc('push_save', { p_endpoint: sub.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth,
       p_follows: PUSH.follows.map(f=> ({ club: f.club, codent: f.codent, poule: f.poule, teams: f.teams, lab: f.lab })), p_prefs: PUSH.prefs });
@@ -6525,6 +6893,20 @@ document.getElementById('youth-backdrop').addEventListener('click', e=>{ if(e.ta
   const d = q.get('dep'); if(d) youthDep = d;
   hideLandingScreen(); setTimeout(()=>{ hideHome(); openYouth(); }, 300);
 })();
+/* Liens des notifications : ?admin=1 (modération), ?recrutement=1, ?message=<id> (conversation sur un terrain). */
+(function openFromAlertUrl(){
+  let q = null; try{ q = new URLSearchParams(location.search); }catch(e){}
+  if(!q || !SB_ON || !(q.has('recrutement') || q.has('admin') || q.has('message'))) return;
+  const id = q.get('message');
+  hideLandingScreen();
+  setTimeout(()=>{
+    hideHome();
+    if(q.has('recrutement')){ openRecru(); return; }
+    switchView('profile');
+    if(/^\d+$/.test(id || '')) requireProfile(async ()=>{ await getMyUid(); if(claimsReady) await claimsReady; await loadSpotPhotos(); openSpotMsg(id, null); });
+  }, 500);
+  try{ history.replaceState(null, '', location.pathname); }catch(e){}
+})();
 (function openTournFromUrl(){
   let id = null, list = false; try{ const q = new URLSearchParams(location.search); id = q.get('tournoi'); list = q.has('tournois'); }catch(e){}
   if(list && !id && SB_ON){ hideLandingScreen(); setTimeout(()=>{ hideHome(); openTournaments(); }, 300); return; }
@@ -6544,7 +6926,7 @@ let newSpotSurface = 'bitume';
 let newSpotNet = true;
 let newSpotLight = false;
 let newSpotCoords = null;
-let newSpotPhoto = null;
+let newSpotPhoto = null, newSpotFile = null;
 
 document.querySelectorAll('#surface-grid .surface-opt').forEach(btn=>{
   btn.addEventListener('click', ()=>{
@@ -6578,7 +6960,7 @@ function handlePhotoChange(e){
   if(!file) return;
   const reader = new FileReader();
   reader.onload = (ev)=>{
-    newSpotPhoto = ev.target.result;
+    newSpotPhoto = ev.target.result; newSpotFile = file;
     const box = document.getElementById('photo-upload');
     box.innerHTML = `<img src="${newSpotPhoto}" alt="preview">`;
   };
@@ -6607,11 +6989,18 @@ document.getElementById('btn-submit-spot').addEventListener('click', async ()=>{
   if(SB_ON){
     await loadProfile();
     if(!myProfile){ openProfileModal(); showToast('Connecte-toi pour proposer un terrain','user'); return; }
-    const ok = await saveUserSpot(spot);
-    if(!ok){ showToast('Envoi impossible, réessaie','alert-triangle'); return; }
-    addedSpotsCount++;
-    showToast('Merci, le terrain sera visible après validation.','check-circle');
-    switchView('map');
+    const subBtn = document.getElementById('btn-submit-spot');
+    if(subBtn.disabled) return;
+    subBtn.disabled = true; /* évite un double envoi pendant l'envoi de la photo */
+    try{
+      const newId = await saveUserSpot(spot);
+      if(!newId){ showToast('Envoi impossible, réessaie','alert-triangle'); return; }
+      addedSpotsCount++;
+      /* La photo part en validation avec le terrain ; en cas d'échec, le terrain reste proposé. */
+      const photoOk = !newSpotFile || await sendSpotPhoto('us_' + newId, newSpotFile);
+      showToast(photoOk ? 'Merci, le terrain sera visible après validation.' : 'Terrain envoyé, mais pas la photo', photoOk ? 'check-circle' : 'alert-triangle');
+      switchView('map');
+    }finally{ subBtn.disabled = false; }
   }else{
     spots.push(spot);
     addedSpotsCount++;
@@ -6628,7 +7017,7 @@ document.getElementById('btn-submit-spot').addEventListener('click', async ()=>{
   document.getElementById('gps-status').textContent='';
   document.getElementById('photo-upload').innerHTML = `<i data-lucide="camera" width="24" height="24"></i><span>Ajouter une photo</span><input type="file" accept="image/*" id="add-photo" style="display:none;">`;
   document.getElementById('add-photo').addEventListener('change', handlePhotoChange);
-  newSpotCoords = null; newSpotPhoto = null;
+  newSpotCoords = null; newSpotPhoto = null; newSpotFile = null;
   refreshIcons();
 });
 
@@ -6869,6 +7258,9 @@ function renderAccountActions(on){
   const box = document.getElementById('account-actions'); if(box) box.style.display = (on && SB_ON) ? '' : 'none';
 }
 document.getElementById('account-logout').addEventListener('click', async ()=>{
+  /* Téléphone partagé : les notifications de ce compte ne doivent plus arriver ici. */
+  if(PUSH.msg) await setPushFor('msg', false);
+  if(PUSH.admin) await setPushFor('admin', false);
   await sb.auth.signOut(); showToast('Déconnecté', 'log-out');
 });
 document.getElementById('account-delete').addEventListener('click', ()=>{
@@ -6923,12 +7315,13 @@ function openLegal(kind){
       <p><b>Source des données</b> — Terrains : recensement des équipements sportifs (Data ES), ministère des Sports, Licence Ouverte 2.0. Clubs : répertoire SIRENE des associations (API Recherche d'entreprises, DINUM/INSEE, Licence Ouverte 2.0) ; seuls le nom et la commune du siège sont repris, jamais l'adresse. Quelques clubs et les logos : pages Wikipédia des clubs. Salles des clubs : sites de la Ville de Paris (saison 2026-2027), des comités de basket, de l'Office des sports de Lyon, des villes et des clubs ; adresses placées avec Data ES et la Géoplateforme IGN. Contacts des clubs (e-mail, téléphone, site, Instagram) : coordonnées publiées par les clubs, leur ville ou leur comité ; ni adresse au nom d'une personne, ni portable de bénévole. BasketSpot n’exploite ces données qu’à des fins de mise en relation avec les clubs.</p>
       <p><b>Droit de rectification et de retrait</b> — Tout club ou correspondant peut demander la correction ou la suppression de ses informations en écrivant à ${mail} (lien également présent sur chaque fiche club). Les demandes sont traitées sous 30 jours.</p>
       <p><b>Sans compte</b> — Tes favoris restent uniquement sur ton appareil. Aucun cookie, aucun traceur publicitaire. La fréquentation est mesurée par de simples compteurs anonymes (nombre de visites et d’actions par jour, par exemple « fiche club ouverte » ou « itinéraire demandé »), sans cookie, sans identifiant et sans adresse IP conservée : aucune donnée ne permet de t’identifier.</p>
-      <p><b>Avec un compte</b> — Nous enregistrons ton adresse e-mail (pour la connexion, jamais affichée), ton prénom ou pseudo (visible des autres joueurs), et ce que tu publies : check-ins, sessions et inscriptions, messages du chat, terrains proposés, demandes de gestion de club et infos de fiche club. Si tu te connectes avec Google, Google nous transmet ton adresse e-mail et ton prénom (rien d’autre n’est utilisé). Base légale : l’exécution du service que tu demandes en créant un compte (art. 6.1.b du RGPD). Le service est réservé aux personnes d’au moins 15 ans.</p>
+      <p><b>Avec un compte</b> — Nous enregistrons ton adresse e-mail (pour la connexion, jamais affichée), ton prénom ou pseudo (visible des autres joueurs), et ce que tu publies : check-ins, sessions et inscriptions, messages du chat, terrains proposés, messages échangés avec BasketSpot au sujet de ces terrains, signalements, demandes de gestion de club et infos de fiche club. Si tu actives les notifications, l’adresse technique de ton appareil est aussi enregistrée. Si tu te connectes avec Google, Google nous transmet ton adresse e-mail et ton prénom (rien d’autre n’est utilisé). Base légale : l’exécution du service que tu demandes en créant un compte (art. 6.1.b du RGPD). Le service est réservé aux personnes d’au moins 15 ans.</p>
+      <p><b>Modération</b> — Les modérateurs de BasketSpot voient ton prénom, ta photo de profil, ton adresse e-mail en partie masquée, tes dates d’inscription et d’activité, et ce que tu proposes. Seul l’administrateur voit l’adresse complète et les favoris. L’adresse e-mail indiquée dans une demande de gestion de club est visible de toute la modération, pour vérifier le lien avec le club.</p>
       <p><b>Destinataires et sous-traitants</b> — Supabase, Inc. : comptes et contenus, serveurs situés dans l’Union européenne (Francfort). Resend : envoi des e-mails de connexion, région Union européenne. GitHub, Inc. : hébergement du site. Ces prestataires étant des sociétés américaines, un accès depuis les États-Unis ne peut être exclu ; il est encadré par les clauses contractuelles types de la Commission européenne et, le cas échéant, le Data Privacy Framework UE–États-Unis. Aucune donnée n’est vendue ni utilisée à des fins publicitaires.</p>
       <p><b>Durée de conservation</b> — Les check-ins sont effacés automatiquement après 30 jours, les sessions 30 jours après leur date, les messages du chat après 90 jours. Le reste (profil, terrains proposés, fiches club) est conservé tant que ton compte existe, puis effacé immédiatement à sa suppression.</p>
       <p><b>Tes droits</b> — Accès, rectification, effacement, portabilité, limitation, opposition : bouton « Supprimer mon compte » dans Profil, ou écris à ${mail}. Réponse sous un mois. Tu peux aussi adresser une réclamation à la CNIL (cnil.fr).</p>
       <p><b>Services tiers</b> — Fond de carte © OpenStreetMap / CARTO, transports en commun © OpenStreetMap (serveur Overpass), météo Open-Meteo, adresses IGN Géoplateforme, équipements sportifs Data ES (ministère des Sports, Licence Ouverte 2.0). Ces services reçoivent ton adresse IP lors de leur chargement. Les polices de caractères sont hébergées sur le site lui-même (aucune requête vers Google).</p>
-      <p style="color:var(--text-low)">Dernière mise à jour : 23 décembre 2026.</p>`;
+      <p style="color:var(--text-low)">Dernière mise à jour : 28 décembre 2026.</p>`;
   }
   document.getElementById('legal-backdrop').classList.add('show');
   refreshIcons();
