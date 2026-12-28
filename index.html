@@ -48,7 +48,7 @@
 (function(){ try{
   var q = new URLSearchParams(location.search), d = document.documentElement;
   if(q.get('accueil') === '1' || (localStorage.getItem('bs_home_v1') === '1' && q.get('accueil') !== '2')) return;
-  if(q.has('club') || q.has('terrain') || q.has('centre') || q.has('tournoi') || q.has('tournois') || q.has('jeunes') || q.has('admin') || q.has('recrutement') || q.has('message')) d.classList.add('bs-boot-direct');
+  if(q.has('club') || q.has('terrain') || q.has('centre') || q.has('tournoi') || q.has('tournois') || q.has('jeunes') || q.has('admin') || q.has('recrutement') || q.has('message') || q.has('carte') || q.has('pres')) d.classList.add('bs-boot-direct');
   else d.classList.add('bs-boot-home');
 }catch(e){} })();
 </script>
@@ -219,6 +219,9 @@
     display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid var(--line);cursor:pointer;
   }
   .search-result-item:last-child{border-bottom:none;}
+  #category-results .sg-hi{ color:var(--accent); font-weight:800; }
+  #category-results .sg-sep{ padding:7px 13px 4px; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--text-low); background:var(--bg-card-hi); }
+  #category-results .sg-all{ display:block; width:100%; border:0; border-top:1px solid var(--line); background:none; padding:11px; font:inherit; font-size:13px; font-weight:700; color:var(--accent); cursor:pointer; }
   .search-result-item:active{background:var(--bg-card-hi);}
   .search-result-emoji{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--bg-primary);}
   .search-result-name{font-weight:700;font-size:13px;color:var(--text-hi);}
@@ -628,6 +631,47 @@
     font-size:10.5px;font-weight:700;background:rgba(56,189,248,0.12);color:#38BDF8;
     padding:4px 9px;border-radius:8px;
   }
+  /* Page gymnase, invitation à installer, loisir, fauteuil, tableau de bord */
+  .inst-offer{ position:fixed; left:12px; right:12px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:1500; display:flex; align-items:center; gap:12px; background:#182B2E; color:#fff; border-radius:18px; padding:12px 10px 12px 12px; box-shadow:0 10px 30px rgba(24,43,46,.3); transform:translateY(20px); opacity:0; transition:transform .25s, opacity .25s; max-width:520px; margin:0 auto; }
+  .inst-offer.show{ transform:none; opacity:1; }
+  .inst-offer img{ border-radius:11px; flex:none; }
+  .io-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .io-txt b{ font-size:14px; } .io-txt span{ font-size:12.5px; color:#C9D4E2; }
+  .io-go{ flex:none; border:0; border-radius:10px; background:var(--accent); color:#fff; font:inherit; font-weight:800; font-size:13.5px; padding:0 14px; min-height:44px; cursor:pointer; }
+  .io-x{ flex:none; border:0; background:none; color:#C9D4E2; width:36px; min-height:44px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .db-seg{ display:flex; background:var(--bg-card-hi); border:1px solid var(--line); border-radius:999px; padding:3px; margin:4px 0 12px; }
+  .db-seg button{ flex:1; border:0; background:none; font:inherit; font-size:13px; font-weight:700; color:var(--text-mid); padding:8px; border-radius:999px; cursor:pointer; min-height:36px; }
+  .db-seg button.on{ background:var(--text-hi); color:var(--bg-card); }
+  .db-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .db-tile{ background:var(--bg-card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:3px; }
+  .db-tile span{ font-size:12px; font-weight:700; color:var(--text-mid); }
+  .db-tile b{ font-size:26px; font-weight:900; color:var(--text-hi); } .db-tile b.zero{ color:#D2432F; }
+  .db-tile small{ font-size:11.5px; color:var(--text-mid); } .db-tile small.up{ color:#1B8A7E; font-weight:700; } .db-tile small.down{ color:#D2432F; font-weight:700; }
+  .db-tile.dk{ background:#1F3D63; border-color:#1F3D63; } .db-tile.dk span, .db-tile.dk small{ color:#C9D4E2; } .db-tile.dk b{ color:#fff; } .db-tile.dk small.up{ color:#7FE0CF; } .db-tile.dk small.down{ color:#FFB4A6; }
+  .db-card{ background:var(--bg-card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; margin-top:10px; display:flex; flex-direction:column; gap:10px; }
+  .db-card > b{ font-size:14px; } .db-card > small{ font-size:11.5px; color:var(--text-mid); }
+  .db-bars{ display:flex; align-items:flex-end; gap:2px; height:90px; } .db-bars i{ flex:1; background:#C9D4E2; border-radius:3px 3px 0 0; min-width:2px; } .db-bars i.we{ background:var(--accent-2); }
+  .db-h{ font-size:12.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); margin:18px 0 0; }
+  .db-st{ display:flex; flex-direction:column; gap:4px; } .db-st div{ display:flex; justify-content:space-between; font-size:13px; } .db-st b.zero{ color:#D2432F; }
+  .db-st i{ display:block; height:10px; border-radius:5px; background:var(--accent-2); }
+  .db-warn{ background:#FDE8E4; color:#5A2A20; border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.4; } .db-warn b{ color:#A8321F; }
+  .db-list{ gap:0; padding:2px 14px; } .db-list > div, .db-club{ display:flex; align-items:center; gap:10px; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .db-list > div:last-child, .db-club:last-child{ border-bottom:0; }
+  .db-club{ width:100%; border-left:0; border-right:0; border-top:0; background:none; font:inherit; color:var(--text-hi); text-align:left; cursor:pointer; }
+  .db-club .n{ width:16px; font-weight:900; color:var(--text-mid); } .db-club .nm{ flex:1; min-width:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cs-gacts{ display:flex; gap:6px; flex:none; flex-direction:column; }
+  .cs-gacts .cs-go{ justify-content:center; font-family:inherit; border:1px solid var(--accent); }
+  .cs-gacts .cs-gymp{ background:none; color:var(--accent); cursor:pointer; }
+  .gp-ic{ width:44px; height:44px; flex:none; border-radius:12px; background:var(--bg-card-hi); color:var(--text-hi); display:flex; align-items:center; justify-content:center; }
+  .gp-acts{ display:flex; gap:8px; margin:10px 0 4px; }
+  .gp-h{ font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--text-mid); margin:16px 0 8px; }
+  .gp-clubs{ display:flex; flex-direction:column; gap:6px; }
+  .gp-club{ display:flex; align-items:center; gap:10px; width:100%; border:1px solid var(--line); background:var(--bg-card); border-radius:12px; padding:8px 10px; font:inherit; font-weight:700; font-size:14px; color:var(--text-hi); text-align:left; cursor:pointer; }
+  .gp-line{ display:flex; gap:9px; align-items:flex-start; font-size:13.5px; color:var(--text-hi); margin-bottom:8px; }
+  .loisir-pill{ background:#EAF3DE !important; color:#27500A !important; border-color:#CFE3B5 !important; }
+  html[data-theme="dark"] .loisir-pill{ background:#1E3A1A !important; color:#B9E29B !important; border-color:#2E5228 !important; }
+  .fauteuil-pill{ display:inline-flex; align-items:center; gap:4px; background:#DDF3F0 !important; color:#0B5751 !important; border-color:#B5E0DA !important; }
+  html[data-theme="dark"] .fauteuil-pill{ background:#0F3532 !important; color:#8FDCD2 !important; border-color:#1C534E !important; }
   .gender-pill{
     font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:8px;
     background:rgba(210,67,47,0.12);color:var(--accent);
@@ -2427,8 +2471,19 @@ let mapCategoryFilter = '';
    Green) — voir openDepPicker() plus bas. */
 let mapDepFilter = '';
 
+/* Basket fauteuil : reconnu au nom du club (« fauteuil », « handi basket », « handisport »…). Une fiche dont
+   le nom ne dit pas « fauteuil » est annoncée « à confirmer ». Exclu : un club handi hand et basket, trop flou. */
+const FAUTEUIL_SAUF = new Set(['club_788894723']);
+function clubFauteuil(c){
+  if(c._fau === undefined) c._fau = !FAUTEUIL_SAUF.has(c.id) && /fauteuil|\bhandi/.test(norm(c.name));
+  return c._fau;
+}
+function fauteuilPill(c){ return clubFauteuil(c) ? '<div class="dep-pill fauteuil-pill"><i data-lucide="accessibility" width="12" height="12"></i>Basket fauteuil</div>' : ''; }
+function loisirPill(c){ return CLUB_DETAILS[c.id] && CLUB_DETAILS[c.id].loisir ? '<div class="dep-pill loisir-pill">Section loisir</div>' : ''; }
 function clubMatchesCategory(c, catFilter){
   if(!catFilter || catFilter==='Tous') return true;
+  if(catFilter==='Loisir') return !!(CLUB_DETAILS[c.id] && CLUB_DETAILS[c.id].loisir);
+  if(catFilter==='Basket fauteuil') return clubFauteuil(c);
   const cats = c.categories || [];
   if(catFilter==='National') return cats.some(isNationalLabel);
   return cats.some(l=> l === catFilter || (LEVELS[l] && LEVELS[l].f === catFilter));
@@ -3388,6 +3443,15 @@ function displayTitleOf(spot){
 }
 /* Mesure d'usage anonyme : un simple compteur par jour et par action, sans cookie ni identifiant. */
 const EV_CAP = 40;
+/* Ouvertures par club (anonyme : un total par jour et par club), pour le tableau de bord. */
+function trackClub(club){
+  if(!SB_ON || !/^https?:/.test(location.protocol)) return;
+  try{
+    const id = rawClubId(club), k = 'bs_cv_' + id;
+    if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
+    sb.rpc('track_club', { p_club:id }).then(()=>{}, ()=>{});
+  }catch(e){}
+}
 function trackEvent(name){
   if(!SB_ON || !/^https?:/.test(location.protocol)) return;
   try{
@@ -3492,6 +3556,7 @@ function toggleFavorite(id){
   refreshIcons();
   showToast(isFav?'Ajouté aux favoris':'Retiré des favoris', 'star');
   saveFavorites();
+  if(isFav) offerInstallAfterFavorite(id);
 }
 
 /* ===================== PROFIL LÉGER (nom + email, local à l'appareil) ===================== */
@@ -4266,7 +4331,7 @@ clubs.forEach(c=>{
   const l = LV_DATA.clubs[rawClubId(c)]; if(!l) return;
   const t = splitTeams(l.n); c.categories = t.senior; c.youth = t.youth; c.lv = { src:l.src, ok:!!l.ok };
 });
-const QUICK_CATS = ['Tous','PRO M','PRO F','NM1','NF1','NM2','NF2','NM3','NF3','PRENAT M','PRENAT F','REG M','REG F','DEP M','DEP F','National'];
+const QUICK_CATS = ['Tous','Loisir','Basket fauteuil','PRO M','PRO F','NM1','NF1','NM2','NF2','NM3','NF3','PRENAT M','PRENAT F','REG M','REG F','DEP M','DEP F','National'];
 let clubDepFilter = 'Tous';
 let clubGenderFilter = 'Tous';
 let clubCategorySearch = '';
@@ -4461,37 +4526,67 @@ async function addNearbyTransport(obj){
 /* ===================== INSTALLER L'APPLI (PWA) =====================
    Android / Chrome : vraie fenêtre d'installation. iPhone / iPad (Safari) : mode d'emploi.
    Masqué si l'appli est déjà installée, ou pendant 30 jours après « ✕ ». */
-(function(){
-  const box = document.getElementById('home-install'); if(!box) return;
+var INSTALL = (function(){
+  const box = document.getElementById('home-install');
   const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-  let dismissedUntil = 0; try{ dismissedUntil = +localStorage.getItem('bs_install_x') || 0; }catch(e){}
-  if(standalone || Date.now() < dismissedUntil) return;
   const ua = navigator.userAgent || '';
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let deferred = null;
-  const show = ()=>{ box.hidden = false; refreshIcons(); };
-  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferred = e; show(); });
-  window.addEventListener('appinstalled', ()=>{ box.hidden = true; deferred = null; showToast('BasketSpot est installé sur ton téléphone', 'check'); });
-  if(isIOS) show();
-  document.getElementById('home-install-x').addEventListener('click', ()=>{
-    box.hidden = true; try{ localStorage.setItem('bs_install_x', String(Date.now() + 30*864e5)); }catch(e){}
-  });
-  document.getElementById('home-install-go').addEventListener('click', async ()=>{
-    if(deferred){
-      deferred.prompt();
-      try{ const r = await deferred.userChoice; if(r && r.outcome === 'accepted'){ box.hidden = true; trackEvent('install'); } }catch(e){}
-      deferred = null; return;
+  const api = {
+    standalone,
+    can: ()=> !standalone && (!!deferred || isIOS),
+    go: async ()=>{
+      if(deferred){
+        deferred.prompt();
+        try{ const r = await deferred.userChoice; if(r && r.outcome === 'accepted'){ if(box) box.hidden = true; trackEvent('install'); } }catch(e){}
+        deferred = null; return;
+      }
+      openClubAdmin('Installer BasketSpot', `
+        <div class="profile-note" style="font-size:14px;line-height:1.55;">
+          <p style="margin:0 0 10px;"><b>Sur iPhone ou iPad (Safari) :</b></p>
+          <p style="margin:0 0 8px;">1. Touche le bouton <b>Partager</b> <span aria-hidden="true">⬆️</span> en bas de l'écran (en haut sur iPad).</p>
+          <p style="margin:0 0 8px;">2. Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</p>
+          <p style="margin:0 0 14px;">3. Touche <b>Ajouter</b> : l'icône BasketSpot apparaît avec tes applis.</p>
+          <p style="margin:0;color:var(--text-mid);">Ouvre ensuite BasketSpot depuis cette icône : tu restes connecté durablement.</p>
+        </div>`);
+      trackEvent('install_help');
     }
-    openClubAdmin('Installer BasketSpot', `
-      <div class="profile-note" style="font-size:14px;line-height:1.55;">
-        <p style="margin:0 0 10px;"><b>Sur iPhone ou iPad (Safari) :</b></p>
-        <p style="margin:0 0 8px;">1. Touche le bouton <b>Partager</b> <span aria-hidden="true">⬆️</span> en bas de l'écran (en haut sur iPad).</p>
-        <p style="margin:0 0 8px;">2. Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</p>
-        <p style="margin:0 0 14px;">3. Touche <b>Ajouter</b> : l'icône BasketSpot apparaît avec tes applis.</p>
-        <p style="margin:0;color:var(--text-mid);">Ouvre ensuite BasketSpot depuis cette icône : tu restes connecté durablement.</p>
-      </div>`);
-  });
+  };
+  if(standalone) return api;
+  let dismissedUntil = 0; try{ dismissedUntil = +localStorage.getItem('bs_install_x') || 0; }catch(e){}
+  const homeOk = box && Date.now() >= dismissedUntil;
+  const show = ()=>{ if(homeOk){ box.hidden = false; refreshIcons(); } };
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferred = e; show(); });
+  window.addEventListener('appinstalled', ()=>{ if(box) box.hidden = true; deferred = null; showToast('BasketSpot est installé sur ton téléphone', 'check'); trackEvent('install'); document.querySelectorAll('.inst-offer').forEach(x=> x.remove()); });
+  if(isIOS) show();
+  if(box){
+    document.getElementById('home-install-x').addEventListener('click', ()=>{
+      box.hidden = true; try{ localStorage.setItem('bs_install_x', String(Date.now() + 30*864e5)); }catch(e){}
+    });
+    document.getElementById('home-install-go').addEventListener('click', ()=> api.go());
+  }
+  return api;
 })();
+/* Invitation à installer, une seule fois, juste après le premier favori (bandeau en bas). */
+function offerInstallAfterFavorite(id){
+  if(!INSTALL || !INSTALL.can()) return;
+  let done = false; try{ done = !!localStorage.getItem('bs_inst_offer'); }catch(e){}
+  if(done) return;
+  try{ localStorage.setItem('bs_inst_offer', String(Date.now())); }catch(e){}
+  const club = clubs.find(c=> c.id === id), short = club ? club.name : 'tes favoris';
+  setTimeout(()=>{
+    document.querySelectorAll('.inst-offer').forEach(x=> x.remove());
+    const el = document.createElement('div'); el.className = 'inst-offer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Installer BasketSpot');
+    el.innerHTML = `<img src="icons/icon-192.png" alt="" width="44" height="44"><div class="io-txt"><b>Garde ${esc(short)} à portée de main</b><span>Ajoute BasketSpot à ton écran d'accueil</span></div>
+      <button class="io-go" type="button">Ajouter</button><button class="io-x" type="button" aria-label="Fermer"><i data-lucide="x" width="16" height="16"></i></button>`;
+    document.body.appendChild(el); refreshIcons(); trackEvent('install_offer');
+    requestAnimationFrame(()=> el.classList.add('show'));
+    const close = ()=>{ el.classList.remove('show'); setTimeout(()=> el.remove(), 250); };
+    const t = setTimeout(close, 15000);
+    el.querySelector('.io-x').addEventListener('click', ()=>{ clearTimeout(t); close(); });
+    el.querySelector('.io-go').addEventListener('click', ()=>{ clearTimeout(t); close(); INSTALL.go(); });
+  }, 900);
+}
 
 /* ===================== CLUBS LES PLUS PROCHES ===================== */
 let USER_POS = null;
@@ -4602,7 +4697,7 @@ function renderClubs(keepPage){
       ? `Les clubs les plus proches de toi en premier · ${filtered.length} club${filtered.length>1?'s':''}`
       : (filtered.length === clubs.length
         ? `${clubs.length} clubs de basket · ${nDeps} départements · trouve ton équipe.`
-        : `${filtered.length} club${filtered.length>1?'s':''} sur ${clubs.length}`) + (isLevelFilter(clubCategorySearch) || ['Masculin','Féminin','Mixte'].includes(clubGenderFilter)
+        : `${filtered.length} club${filtered.length>1?'s':''} sur ${clubs.length}`) + ((isLevelFilter(clubCategorySearch) && !['Loisir','Basket fauteuil'].includes(clubCategorySearch)) || ['Masculin','Féminin','Mixte'].includes(clubGenderFilter)
         ? ` · niveau connu pour ${clubs.filter(c=> (c.categories || []).length).length} clubs seulement` : '');
   }
   if(!filtered.length){
@@ -4632,6 +4727,7 @@ function renderClubs(keepPage){
         <div class="dep-pill">Dép. ${c.dep||'—'}</div>
         ${c.gender && c.gender!=='Non renseigné' ? `<div class="gender-pill">${c.gender}</div>` : ''}
         ${clubRecruitPill(c)}
+        ${loisirPill(c)}${fauteuilPill(c)}
       </div>
       <div class="cat-row" data-club="${esc(c.id)}">${pouleLabels(c.categories).map(cat=> catPillHTML(cat)).join('')}${lvDoubt(c)}</div>
       ${c.homeGym ? `<div class="practical-row" style="margin-top:12px;">
@@ -4658,6 +4754,7 @@ function renderClubs(keepPage){
     b.innerHTML = `<i data-lucide="star" width="18" height="18" ${on?'fill="currentColor"':''}></i>`; refreshIcons();
     showToast(on ? 'Ajouté aux favoris' : 'Retiré des favoris', 'star');
     saveFavorites();
+    if(on) offerInstallAfterFavorite(id);
   }));
   list.querySelectorAll('[data-see-map]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -4727,7 +4824,7 @@ function clubSheetHTML(club){
       <div class="cs-pane" data-pane="g" hidden id="cs-pane-gym">
         <div class="cs-h">${gyms.length ? gyms.length + ' salle' + (gyms.length>1?'s':'') : 'Salle'}</div>
         ${gyms.map((g,i)=>{ const q = encodeURIComponent([g.name, g.address, g.postcode, g.city].filter(Boolean).join(' '));
-          return `<div class="cs-row"><div class="cs-txt"><b>${esc(g.name)}${i===0&&gyms.length>1?' <em>· salle principale</em>':''}</b><span>${g.address ? esc(g.address) + ', ' : ''}${esc(g.city||'')}${g.transport ? ' · ' + esc(g.transport) : ''}</span></div><a class="cs-go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener"><i data-lucide="navigation" width="14" height="14"></i>Y aller</a></div>`; }).join('') || `<div class="cs-empty">La salle de ce club n'est pas encore renseignée. Tu la connais ? <a href="${contactLink('BasketSpot — salle du club ' + club.name)}">Dis-le nous</a>.</div>`}
+          return `<div class="cs-row"><div class="cs-txt"><b>${esc(g.name)}${i===0&&gyms.length>1?' <em>· salle principale</em>':''}</b><span>${g.address ? esc(g.address) + ', ' : ''}${esc(g.city||'')}${g.transport ? ' · ' + esc(g.transport) : ''}</span></div><div class="cs-gacts"><button type="button" class="cs-go cs-gymp" data-gi="${i}"><i data-lucide="building-2" width="14" height="14"></i>La salle</button><a class="cs-go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener"><i data-lucide="navigation" width="14" height="14"></i>Y aller</a></div></div>`; }).join('') || `<div class="cs-empty">La salle de ce club n'est pas encore renseignée. Tu la connais ? <a href="${contactLink('BasketSpot — salle du club ' + club.name)}">Dis-le nous</a>.</div>`}
         ${club.geo_approx ? `<div class="cs-warn"><i data-lucide="alert-triangle" width="13" height="13"></i>${approxText(club)}</div>` : ''}
       </div>
 
@@ -4736,6 +4833,7 @@ function clubSheetHTML(club){
         ${club.pinned && gyms.length ? info('map-pin', esc(gyms[0].name), esc([gyms[0].address, gyms[0].city].filter(Boolean).join(', ')) + (clubGymByClub(club) ? ' · gymnase indiqué par le club' : ' · horaires à confirmer auprès du club')) : info('map-pin', 'Placé au centre de ' + esc(club.city||'sa commune'), 'La salle où joue le club reste à confirmer')}
         ${club.wiki ? info('file-text', 'Club ajouté à la main (liste non officielle, à vérifier)', 'Dép. ' + esc(club.dep||'—')) : ''}
         ${club.gender && club.gender!=='Non renseigné' ? info('users', esc(club.gender), club.gender==='Mixte' ? 'Équipes masculines et féminines' : 'Équipes ' + (club.gender==='Féminin' ? 'féminines' : 'masculines')) : ''}
+        ${clubFauteuil(club) ? info('accessibility', 'Basket fauteuil', /fauteuil/.test(norm(club.name)) ? 'Contacte le club pour les créneaux et le prêt d\'un fauteuil' : 'D\'après le nom du club, à confirmer auprès de lui') : ''}
         ${club.contact_email ? info('mail', esc(club.contact_email), 'Écrire au club', 'mailto:' + esc(club.contact_email)) : ''}
         ${phone ? info('phone', esc(club.contact_phone), 'Appeler le club', 'tel:' + esc(phone)) : ''}
         ${site ? info('globe', siteLabel(site), esc(site.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')), esc(site)) : ''}
@@ -4788,7 +4886,7 @@ function fillClubTeams(club){
 }
 
 function openClubFromMap(club, refresh){
-  currentSpotId = null; if(!refresh) trackEvent('club_open');
+  currentSpotId = null; if(!refresh){ trackEvent('club_open'); trackClub(club); }
   sheetEl.innerHTML = clubSheetHTML(club);
   addSheetClose();
   refreshIcons();
@@ -4805,6 +4903,8 @@ function openClubFromMap(club, refresh){
   if(shareBtn) shareBtn.addEventListener('click', ()=> shareClub(club));
   const favBtn = document.getElementById('sheet-fav-btn');
   if(favBtn) favBtn.addEventListener('click', ()=> toggleFavorite(club.id));
+  const gymPages = dedupeGyms(club.gymsList);
+  sheetEl.querySelectorAll('.cs-gymp').forEach(b=> b.addEventListener('click', ()=> openGymPage(gymPages[+b.dataset.gi])));
   bindClubDetailsActions(club);
   bindClubTournaments(club);
   currentSheetClubId = club.id; bindClubTabs(); paintClubBanner(club); bindClubStandings(club); fillClubWeekend(club); fillClubTeams(club);
@@ -4959,6 +5059,7 @@ function clubDetailsHTML(club){
         ${d.recruiting && d.recruiting_note ? `<div class="line"><i data-lucide="megaphone" width="13" height="13"></i><span>${esc(d.recruiting_note)}</span></div>` : ''}
         ${d.description ? `<div class="line"><i data-lucide="info" width="13" height="13"></i><span class="pre">${esc(d.description)}</span></div>` : ''}
         ${d.schedule ? `<div class="line"><i data-lucide="clock" width="13" height="13"></i><span class="pre"><b>Entraînements</b>\n${esc(d.schedule)}</span></div>` : ''}
+        ${d.loisir ? `<div class="line"><i data-lucide="smile" width="13" height="13"></i><span><b>Section loisir</b>${d.loisir_note ? ' · ' + esc(d.loisir_note) : ' · jouer sans compétition'}</span></div>` : ''}
         ${d.age_groups ? `<div class="line"><i data-lucide="users" width="13" height="13"></i><span><b>Catégories d'âge :</b> ${esc(d.age_groups)}</span></div>` : ''}
         ${d.price ? `<div class="line"><i data-lucide="euro" width="13" height="13"></i><span><b>Licence :</b> ${esc(d.price)}</span></div>` : ''}
         ${d.venue_note ? `<div class="line"><i data-lucide="map-pin" width="13" height="13"></i><span class="pre"><b>Accès</b>\n${esc(d.venue_note)}</span></div>` : ''}
@@ -5171,6 +5272,8 @@ function openEditForm(club){
     <label class="chk"><input type="checkbox" id="cd-recruiting" ${d.recruiting?'checked':''}> Le club recrute</label>
     <label>Précision sur le recrutement</label><input class="form-input" id="cd-recruiting_note" maxlength="150" value="${v('recruiting_note')}" placeholder="ex : on cherche des passeuses pour l'équipe R2 F">
     <label class="chk"><input type="checkbox" id="cd-trial" ${d.trial?'checked':''}> Séance d'essai gratuite</label>
+    <label class="chk"><input type="checkbox" id="cd-loisir" ${d.loisir?'checked':''}> Section loisir (jouer sans compétition)</label>
+    <label>Créneau loisir <span style="font-weight:400">(facultatif)</span></label><input class="form-input" id="cd-loisir_note" maxlength="150" value="${v('loisir_note')}" placeholder="ex : mardi 20h30-22h30, mixte, tous niveaux">
     <label>Présentation</label><textarea id="cd-description" maxlength="600">${v('description')}</textarea>
     <label>Horaires d'entraînement</label><textarea id="cd-schedule" maxlength="800" placeholder="Lundi 20h-22h : seniors M&#10;Mercredi 18h-20h : jeunes">${v('schedule')}</textarea>
     <label>Catégories d'âge</label><input class="form-input" id="cd-age_groups" maxlength="120" value="${v('age_groups')}" placeholder="U13 à seniors, loisirs">
@@ -5187,7 +5290,7 @@ function openEditForm(club){
     <button class="submit-btn" id="cd-save">Enregistrer la fiche</button>`);
   { const ac = document.getElementById('cd-adm-core'); if(ac) ac.addEventListener('click', ()=>{ closeClubAdmin(); openClubFullEdit(club, club.id); }); }
   let newLogo = d.logo || null;
-  const TXT = ['recruiting_note','description','schedule','age_groups','ecole_basket','price','venue_note','contact_email','contact_phone','website','instagram','facebook'];
+  const TXT = ['loisir_note','recruiting_note','description','schedule','age_groups','ecole_basket','price','venue_note','contact_email','contact_phone','website','instagram','facebook'];
   const collect = ()=>{ const r = { logo:newLogo, teams:readClubTeams(), gym_name:document.getElementById('gp-name').value.trim() }; TXT.forEach(k=>{ r[k] = document.getElementById('cd-'+k).value.trim() || null; }); return r; };
   const refreshPct = ()=>{ const cp = clubCompletion(collect());
     document.getElementById('cd-pct').textContent = cp.pct + ' %'; document.getElementById('cd-bar').style.width = cp.pct + '%';
@@ -5204,6 +5307,7 @@ function openEditForm(club){
     if(row.contact_email && !EMAIL_RE.test(row.contact_email)){ document.getElementById('cd-err').textContent = 'Adresse email invalide.'; return; }
     row.recruiting = document.getElementById('cd-recruiting').checked;
     row.trial = document.getElementById('cd-trial').checked;
+    row.loisir = document.getElementById('cd-loisir').checked;
     const { error } = await sb.from('club_details').upsert(row);
     if(error){ document.getElementById('cd-err').textContent = 'Enregistrement impossible : ' + error.message; return; }
     CLUB_DETAILS[club.id] = Object.assign({}, d, row); trackEvent('club_edit');
@@ -5215,7 +5319,7 @@ function openEditForm(club){
 const EV_LABELS = [['club_open','Fiches club ouvertes'],['spot_open','Fiches terrain ouvertes'],['search','Recherches'],['near_me','« Près de moi »'],
   ['directions','Itinéraires'],['contact','Clics contact (email, tél.)'],['results','Clics résultats et classements'],['fav_add','Favoris ajoutés'],
   ['share','Partages'],['transport','Affichage des transports'],['login','Connexions'],['claim','Demandes de gestion de club'],['club_edit','Fiches club modifiées'],
-  ['checkin','Check-ins'],['session_create','Sessions créées'],['session_join','Inscriptions à une session'],['spot_add','Terrains proposés'],['install','Installations de l’appli'],['tourn_list','Ouvertures de « Tournois »'],['tourn_open','Tournois consultés'],['tourn_link','Clics vers le site d’un tournoi'],['tourn_add','Tournois publiés'],['youth_open','Ouvertures de « Jeunes »'],['youth_search','Recherches jeunes (âge)']];
+  ['checkin','Check-ins'],['session_create','Sessions créées'],['session_join','Inscriptions à une session'],['spot_add','Terrains proposés'],['install','Installations de l’appli'],['tourn_list','Ouvertures de « Tournois »'],['tourn_open','Tournois consultés'],['tourn_link','Clics vers le site d’un tournoi'],['tourn_add','Tournois publiés'],['youth_open','Ouvertures de « Jeunes »'],['youth_search','Recherches jeunes (âge)'],['club_suggest','Clubs choisis pendant la frappe'],['gym_open','Pages gymnase ouvertes'],['install_offer','Invitations à installer'],['install_help','Mode d’emploi d’installation'],['shortcut','Raccourcis de l’icône']];
 function usageStatsHTML(views, weekAgo){
   const tot = {}, wk = {};
   views.forEach(v=>{ if(!/^ev:/.test(v.kind)) return; const k = v.kind.slice(3); tot[k] = (tot[k]||0) + v.views; if(v.day > weekAgo) wk[k] = (wk[k]||0) + v.views; });
@@ -5270,6 +5374,7 @@ async function renderAdminPanel(){
   const clubName = id => (clubs.find(c=>c.id==='club_'+id)||{}).name || id;
   box.innerHTML = `<div class="filter-section-label" style="padding:14px 0 8px;">Modération · ${IS_OWNER ? 'administrateur' : 'modérateur'}</div>
     <button class="btn-ghost" id="mb-open" type="button" style="width:100%;justify-content:center;min-height:44px;margin-bottom:10px;"><i data-lucide="users" width="17" height="17"></i> ${IS_OWNER ? 'Inscrits et modérateurs' : 'Inscrits'}</button>` +
+    (IS_OWNER ? `<button class="btn-ghost" id="db-open" type="button" style="width:100%;justify-content:center;min-height:44px;margin-bottom:10px;"><i data-lucide="bar-chart-3" width="17" height="17"></i> Tableau de bord</button>` : '') +
     reportsP.map(r=>`<div class="admin-item"><b>Message signalé${r.n > 1 ? ' ' + r.n + ' fois' : ''}</b>${r.msg ? `<br>${esc(r.author)} · ${rcAgo(r.msg.created_at)}<div class="sm-b" style="margin-top:6px;">${esc(r.msg.body)}</div>
       <div class="row"><button data-rep="${esc(r.id)}">Garder</button><button class="ok" data-rep="${esc(r.id)}" data-hide="1">Masquer</button></div>`
       : `<br><span style="color:var(--text-mid)">Message déjà supprimé.</span><div class="row"><button data-rep="${esc(r.id)}">Classer</button></div>`}</div>`).join('') +
@@ -5291,6 +5396,7 @@ async function renderAdminPanel(){
   countPending();
   refreshIcons();
   document.getElementById('mb-open').addEventListener('click', openMembers);
+  const dbBtn = document.getElementById('db-open'); if(dbBtn) dbBtn.addEventListener('click', ()=> openDashboard());
   const annBtn = document.getElementById('adm-annonces'); if(annBtn) annBtn.addEventListener('click', ()=> openRecru());
   box.querySelectorAll('[data-rep]').forEach(b=> b.addEventListener('click', ()=>{ b.disabled = true; closeReport(b.dataset.rep, !!b.dataset.hide); }));
   const esBtn = document.getElementById('es-refresh-btn');
@@ -6414,6 +6520,74 @@ async function renderHomeWeekend(){
   box.querySelectorAll('[data-wk]').forEach(el=> el.addEventListener('click', ev=>{ if(ev.target.closest('a')) return; const x = show[+el.dataset.wk]; openStanding(x.club, [x.e], entryTitle(x.e)); }));
   wkBind(box);
 }
+/* ===================== PAGE GYMNASE =====================
+   Adresse, itinéraire et clubs qui jouent dans la salle (d'après les gymnases de chaque club). */
+function gymKey(name, city){ return norm(name).replace(/[^a-z0-9]+/g, ' ').trim() + '|' + norm(city).replace(/[^a-z0-9]+/g, ' ').trim(); }
+function clubsAtGym(g){
+  const k = gymKey(g.name, g.city);
+  return clubs.filter(c=> (c.gymsList || []).some(x=> gymKey(x.name, x.city) === k));
+}
+function openGymPage(g){
+  trackEvent('gym_open');
+  const cl = clubsAtGym(g);
+  const q = encodeURIComponent([g.name, g.address, g.postcode, g.city].filter(Boolean).join(' '));
+  showClubPanel(`<div class="cp-head"><div class="gp-ic"><i data-lucide="building-2" width="22" height="22"></i></div><div style="min-width:0"><div class="cp-title">${esc(g.name)}</div><div class="cp-sub">${esc([g.address, [g.postcode, g.city].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}</div></div></div>
+    <div class="gp-acts"><a class="cs-go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener"><i data-lucide="navigation" width="14" height="14"></i>Itinéraire</a></div>
+    <div class="gp-h">Clubs qui y jouent · ${cl.length}</div>
+    <div class="gp-clubs">${cl.map((c,i)=>`<button type="button" class="gp-club" data-ci="${i}">${clubBadgeHTML(c, 30)}<span>${esc(c.name)}</span><i data-lucide="chevron-right" width="16" height="16" style="margin-left:auto;color:var(--text-low)"></i></button>`).join('')}</div>
+    <div class="cs-note" style="margin-top:10px;">Liste à confirmer : d'autres clubs peuvent utiliser cette salle.</div>
+    ${g.transport ? `<div class="gp-h">Accès</div><div class="gp-line"><i data-lucide="bus" width="15" height="15"></i><span>${esc(g.transport)}</span></div>` : ''}`);
+  document.querySelectorAll('#rank-body .gp-club').forEach(b=> b.addEventListener('click', ()=>{
+    const c = cl[+b.dataset.ci]; closeStanding();
+    if(c.latitude != null) map.setView([c.latitude, c.longitude], 15);
+    openClubFromMap(c);
+  }));
+}
+/* ---- Tableau de bord d'utilisation (administrateur) : chiffres clés, parcours, nouveautés, clubs les plus ouverts ---- */
+let DASH_DAYS = 30;
+function dashPct(c, p){ if(!p) return ''; const d = Math.round((c - p) / p * 100); return (d > 0 ? '+' : '') + d + ' %'; }
+async function openDashboard(days){
+  if(days) DASH_DAYS = days;
+  const head = `<div class="cp-head"><div style="min-width:0"><div class="cp-title">Tableau de bord</div><div class="cp-sub">Visible par toi seul · compteurs anonymes</div></div></div>`;
+  const seg = `<div class="db-seg">${[7, 30, 90].map(d=> `<button data-d="${d}" class="${d === DASH_DAYS ? 'on' : ''}">${d} jours</button>`).join('')}</div>`;
+  showClubPanel(head + seg + `<div class="home-empty">Chargement…</div>`);
+  const { data, error } = await sb.rpc('admin_dashboard', { p_days: DASH_DAYS });
+  if(error || !data){ showClubPanel(head + seg + `<div class="home-empty">Statistiques indisponibles.</div>`); bindDash(); return; }
+  const C = data.cur || {}, P = data.prev || {}, g = (o, k)=> +(o[k] || 0);
+  C.opens = g(C, 'app') + g(C, 'install'); P.opens = g(P, 'app') + g(P, 'install');
+  const tile = (lab, k, dark, sub)=>{ const c = g(C, k), d = dashPct(c, g(P, k));
+    return `<div class="db-tile ${dark ? 'dk' : ''}"><span>${lab}</span><b>${c.toLocaleString('fr-FR')}</b><small class="${d.startsWith('+') ? 'up' : d.startsWith('-') ? 'down' : ''}">${sub || (d ? d + ' vs période d’avant' : '—')}</small></div>`; };
+  const daily = data.daily || [], mx = Math.max(1, ...daily.map(x=> +x[1]));
+  const bars = daily.map(x=>{ const dt = new Date(x[0] + 'T12:00:00'), we = dt.getDay() === 0 || dt.getDay() === 6;
+    return `<i class="${we ? 'we' : ''}" style="height:${Math.max(3, Math.round(+x[1] / mx * 100))}%" title="${esc(x[0])} : ${+x[1]}"></i>`; }).join('');
+  const steps = [['Ouvrent l’appli', g(C, 'opens')], ['Ouvrent une fiche club', g(C, 'ev:club_open')], ['Ajoutent un favori', g(C, 'ev:fav_add')],
+    ['Installent l’appli', g(C, 'ev:install')]];
+  let worst = -1, wr = 2;
+  steps.forEach((s, i)=>{ if(i && steps[i - 1][1]){ const r = s[1] / steps[i - 1][1]; if(r < wr){ wr = r; worst = i; } } });
+  const top = steps[0][1] || 1;
+  const funnel = steps.map((s, i)=> `<div class="db-st"><div><span>${s[0]}</span><b class="${!s[1] ? 'zero' : ''}">${s[1].toLocaleString('fr-FR')}</b></div><i style="width:${Math.max(s[1] ? 2 : 0, Math.round(s[1] / top * 100))}%"></i></div>`).join('');
+  const news = [['Club choisi pendant la frappe', 'ev:club_suggest'], ['Pages gymnase ouvertes', 'ev:gym_open'], ['Invitations à installer', 'ev:install_offer'],
+    ['Raccourcis de l’icône', 'ev:shortcut'], ['Ouvertures depuis l’appli installée', 'install']];
+  const topClubs = (data.top || []).map((t, i)=>{ const c = clubs.find(x=> rawClubId(x) === t[0]);
+    return `<button class="db-club" data-cid="${esc(c ? c.id : '')}"><span class="n">${i + 1}</span>${c ? clubBadgeHTML(c, 28) : ''}<span class="nm">${esc(c ? c.name : t[0])}</span><b>${(+t[1]).toLocaleString('fr-FR')}</b></button>`; }).join('');
+  showClubPanel(head + seg + `
+    <div class="db-grid">${tile('Ouvertures', 'opens', true)}${tile('Fiches club ouvertes', 'ev:club_open')}${tile('Favoris ajoutés', 'ev:fav_add')}
+      ${tile('Partages', 'ev:share')}
+      <div class="db-tile"><span>Comptes</span><b>${(+data.accounts || 0).toLocaleString('fr-FR')}</b><small>inscrits au total</small></div>
+      <div class="db-tile"><span>Notifications</span><b class="${+data.push ? '' : 'zero'}">${(+data.push || 0).toLocaleString('fr-FR')}</b><small>appareils abonnés</small></div></div>
+    <div class="db-card"><b>Ouvertures par jour</b><div class="db-bars">${bars}</div><small>Samedis et dimanches en vert</small></div>
+    <div class="db-h">Parcours</div>
+    <div class="db-card">${funnel}${worst > 0 ? `<div class="db-warn"><b>À travailler :</b> le passage « ${steps[worst - 1][0].toLowerCase()} » → « ${steps[worst][0].toLowerCase()} » (${Math.round(wr * 100)} %).</div>` : ''}</div>
+    <div class="db-h">Nouveautés : utilisées ?</div>
+    <div class="db-card db-list">${news.map(n=> `<div><span>${n[0]}</span><b>${g(C, n[1]).toLocaleString('fr-FR')}</b></div>`).join('')}</div>
+    <div class="db-h">Clubs les plus ouverts</div>
+    <div class="db-card db-list">${topClubs || '<div><span>Pas encore de données : le comptage par club commence aujourd’hui.</span></div>'}</div>
+    <div class="db-h">Via Google</div>
+    <div class="db-card db-list"><div><span>Pages club</span><b>${g(C, 'club').toLocaleString('fr-FR')}</b></div><div><span>Pages département et ville</span><b>${g(C, 'dep').toLocaleString('fr-FR')}</b></div></div>`);
+  bindDash();
+  document.querySelectorAll('#rank-body .db-club[data-cid]').forEach(b=> b.addEventListener('click', ()=>{ const c = clubs.find(x=> x.id === b.dataset.cid); if(c){ closeStanding(); switchView('map'); openClubFromMap(c); } }));
+}
+function bindDash(){ document.querySelectorAll('#rank-body .db-seg button').forEach(b=> b.addEventListener('click', ()=> openDashboard(+b.dataset.d))); }
 function closeStanding(){ document.getElementById('rank-backdrop').classList.remove('show'); }
 document.getElementById('rank-backdrop').addEventListener('click', e=>{ if(e.target.id === 'rank-backdrop') closeStanding(); });
 document.getElementById('rank-close').addEventListener('click', closeStanding);
@@ -6895,6 +7069,18 @@ document.getElementById('youth-backdrop').addEventListener('click', e=>{ if(e.ta
   const d = q.get('dep'); if(d) youthDep = d;
   hideLandingScreen(); setTimeout(()=>{ hideHome(); openYouth(); }, 300);
 })();
+/* Raccourcis de l'icône (appui long, « shortcuts » du manifeste) : ?carte=1, ?pres=1. */
+(function openFromShortcut(){
+  let q = null; try{ q = new URLSearchParams(location.search); }catch(e){}
+  if(!q || !(q.has('carte') || q.has('pres'))) return;
+  hideLandingScreen();
+  setTimeout(()=>{
+    hideHome(); trackEvent('shortcut');
+    if(q.has('carte')){ switchView('map'); return; }
+    switchView('clubs'); sortClubsNear(true);
+  }, 500);
+  try{ history.replaceState(null, '', location.pathname); }catch(e){}
+})();
 /* Liens des notifications : ?admin=1 (modération), ?recrutement=1, ?message=<id> (conversation sur un terrain). */
 (function openFromAlertUrl(){
   let q = null; try{ q = new URLSearchParams(location.search); }catch(e){}
@@ -7316,7 +7502,7 @@ function openLegal(kind){
       <p><b>Propriété intellectuelle</b> — Les noms et logos des clubs appartiennent à leurs clubs respectifs et sont affichés à titre d’identification. Tout club peut en demander le retrait à ${mail}. BasketSpot est un projet indépendant, non affilié à la FFBB.</p>
       <p><b>Source des données</b> — Terrains : recensement des équipements sportifs (Data ES), ministère des Sports, Licence Ouverte 2.0. Clubs : répertoire SIRENE des associations (API Recherche d'entreprises, DINUM/INSEE, Licence Ouverte 2.0) ; seuls le nom et la commune du siège sont repris, jamais l'adresse. Quelques clubs et les logos : pages Wikipédia des clubs. Salles des clubs : sites de la Ville de Paris (saison 2026-2027), des comités de basket, de l'Office des sports de Lyon, des villes et des clubs ; adresses placées avec Data ES et la Géoplateforme IGN. Contacts des clubs (e-mail, téléphone, site, Instagram) : coordonnées publiées par les clubs, leur ville ou leur comité ; ni adresse au nom d'une personne, ni portable de bénévole. BasketSpot n’exploite ces données qu’à des fins de mise en relation avec les clubs.</p>
       <p><b>Droit de rectification et de retrait</b> — Tout club ou correspondant peut demander la correction ou la suppression de ses informations en écrivant à ${mail} (lien également présent sur chaque fiche club). Les demandes sont traitées sous 30 jours.</p>
-      <p><b>Sans compte</b> — Tes favoris restent uniquement sur ton appareil. Aucun cookie, aucun traceur publicitaire. La fréquentation est mesurée par de simples compteurs anonymes (nombre de visites et d’actions par jour, par exemple « fiche club ouverte » ou « itinéraire demandé »), sans cookie, sans identifiant et sans adresse IP conservée : aucune donnée ne permet de t’identifier.</p>
+      <p><b>Sans compte</b> — Tes favoris restent uniquement sur ton appareil. Aucun cookie, aucun traceur publicitaire. La fréquentation est mesurée par de simples compteurs anonymes (nombre de visites et d’actions par jour, par exemple « fiche club ouverte » ou « itinéraire demandé », et nombre d’ouvertures de chaque fiche club), sans cookie, sans identifiant et sans adresse IP conservée : aucune donnée ne permet de t’identifier.</p>
       <p><b>Avec un compte</b> — Nous enregistrons ton adresse e-mail (pour la connexion, jamais affichée), ton prénom ou pseudo (visible des autres joueurs), et ce que tu publies : check-ins, sessions et inscriptions, messages du chat, terrains proposés, messages échangés avec BasketSpot au sujet de ces terrains, signalements, demandes de gestion de club et infos de fiche club. Si tu actives les notifications, l’adresse technique de ton appareil est aussi enregistrée. Si tu te connectes avec Google, Google nous transmet ton adresse e-mail et ton prénom (rien d’autre n’est utilisé). Base légale : l’exécution du service que tu demandes en créant un compte (art. 6.1.b du RGPD). Le service est réservé aux personnes d’au moins 15 ans.</p>
       <p><b>Modération</b> — Les modérateurs de BasketSpot voient ton prénom, ta photo de profil, ton adresse e-mail en partie masquée, tes dates d’inscription et d’activité, et ce que tu proposes. Seul l’administrateur voit l’adresse complète et les favoris. L’adresse e-mail indiquée dans une demande de gestion de club est visible de toute la modération, pour vérifier le lien avec le club.</p>
       <p><b>Destinataires et sous-traitants</b> — Supabase, Inc. : comptes et contenus, serveurs situés dans l’Union européenne (Francfort). Resend : envoi des e-mails de connexion, région Union européenne. GitHub, Inc. : hébergement du site. Ces prestataires étant des sociétés américaines, un accès depuis les États-Unis ne peut être exclu ; il est encadré par les clauses contractuelles types de la Commission européenne et, le cas échéant, le Data Privacy Framework UE–États-Unis. Aucune donnée n’est vendue ni utilisée à des fins publicitaires.</p>
@@ -7349,19 +7535,62 @@ function allCategoryOptions(){
     .sort((a,b)=> b.count - a.count);
 }
 
-function renderCategoryResults(list){
+function clubSuggestions(q){
+  const n = norm(q).trim(); if(n.length < 2) return [];
+  const words = s=> norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+  const scored = [];
+  clubs.forEach(c=>{
+    const nm = norm(c.name);
+    let sc = -1;
+    if(nm.startsWith(n)) sc = 0;
+    else if(words(c.name).some(w=> w.startsWith(n))) sc = 1;
+    else if(clubAcronyms(c).some(a=> norm(a).startsWith(n))) sc = 2;
+    else if(norm(c.city).startsWith(n)) sc = 3;
+    if(sc >= 0) scored.push([sc, c]);
+  });
+  scored.sort((a,b)=> a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'fr'));
+  return scored.slice(0, 6).map(x=> x[1]);
+}
+function hiName(name, q){
+  const n = norm(q).trim(), nm = norm(name);
+  let i = nm.startsWith(n) ? 0 : -1;
+  if(i < 0){ const m = new RegExp('(^|[^a-z0-9])' + n.replace(/[^a-z0-9]/g, '\\$&')).exec(nm); if(m) i = m.index + m[1].length; }
+  if(i < 0 || !n) return esc(name);
+  return esc(name.slice(0, i)) + '<b class="sg-hi">' + esc(name.slice(i, i + n.length)) + '</b>' + esc(name.slice(i + n.length));
+}
+function renderCategoryResults(list, q){
   const box = document.getElementById('category-results');
-  if(!list.length){ box.classList.remove('show'); box.innerHTML=''; return; }
-  box.innerHTML = list.map((r,i)=>`
+  const sug = q ? clubSuggestions(q) : [];
+  if(!list.length && !sug.length){ box.classList.remove('show'); box.innerHTML=''; return; }
+  box.innerHTML = sug.map((c,i)=>`
+    <div class="search-result-item" data-club="${i}">
+      ${clubBadgeHTML(c, 30)}
+      <div style="flex:1;min-width:0">
+        <div class="search-result-name">${hiName(c.name, q)}</div>
+        <div class="search-result-sub">${esc([c.city, c.dep ? (c.city ? c.dep : 'Dép. ' + c.dep) : ''].filter(Boolean).join(' · '))}</div>
+      </div>
+      <span class="search-result-sub">Club</span>
+    </div>`).join('') + (sug.length && list.length ? '<div class="sg-sep">Catégories</div>' : '') + list.map((r,i)=>`
     <div class="search-result-item" data-idx="${i}">
       <div class="search-result-emoji">${r.national ? '🏆' : '🛡️'}</div>
       <div>
         <div class="search-result-name">${catInfo(r.label).n || r.label}</div>
         <div class="search-result-sub">${r.count} club${r.count>1?'s':''}</div>
       </div>
-    </div>`).join('');
+    </div>`).join('') + (sug.length ? '<button type="button" class="sg-all">Voir tous les résultats dans la liste</button>' : '');
   box.classList.add('show');
-  box.querySelectorAll('.search-result-item').forEach(el=>{
+  box.querySelectorAll('[data-club]').forEach(el=>{
+    el.addEventListener('mousedown', e=> e.preventDefault());
+    el.addEventListener('click', ()=>{
+      const c = sug[+el.dataset.club]; box.classList.remove('show');
+      document.getElementById('club-category-search').blur();
+      trackEvent('club_suggest');
+      switchView('map'); if(c.latitude != null) map.setView([c.latitude, c.longitude], 15); openClubFromMap(c);
+    });
+  });
+  const all = box.querySelector('.sg-all');
+  if(all){ all.addEventListener('mousedown', e=> e.preventDefault()); all.addEventListener('click', ()=>{ box.classList.remove('show'); const inp = document.getElementById('club-category-search'); inp.blur(); const l = document.getElementById('clubs-list'); if(l) l.scrollIntoView({ behavior:'smooth', block:'start' }); }); }
+  box.querySelectorAll('.search-result-item[data-idx]').forEach(el=>{
     el.addEventListener('click', ()=>{
       const r = list[+el.dataset.idx];
       const input = document.getElementById('club-category-search');
@@ -7380,12 +7609,12 @@ categorySearchInput.addEventListener('input', (e)=>{
   debouncedRenderClubs();
   const q = e.target.value.trim().toLowerCase();
   const opts = allCategoryOptions();
-  renderCategoryResults((q ? opts.filter(o=> norm(o.label + ' ' + (catInfo(o.label).n || '')).includes(norm(q))) : opts).slice(0,8));
+  renderCategoryResults((q ? opts.filter(o=> norm(o.label + ' ' + (catInfo(o.label).n || '')).includes(norm(q))) : opts).slice(0,8), q);
 });
 categorySearchInput.addEventListener('focus', (e)=>{
   const q = e.target.value.trim().toLowerCase();
   const opts = allCategoryOptions();
-  renderCategoryResults((q ? opts.filter(o=> norm(o.label + ' ' + (catInfo(o.label).n || '')).includes(norm(q))) : opts).slice(0,8));
+  renderCategoryResults((q ? opts.filter(o=> norm(o.label + ' ' + (catInfo(o.label).n || '')).includes(norm(q))) : opts).slice(0,8), q);
 });
 categorySearchInput.addEventListener('blur', ()=>{
   setTimeout(()=> document.getElementById('category-results').classList.remove('show'), 150);
