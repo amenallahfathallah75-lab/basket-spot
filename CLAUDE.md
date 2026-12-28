@@ -22,6 +22,8 @@ Site statique (GitHub Pages, branche `main` = en ligne sur basketspot.fr) + base
 - Photos libres des terrains : `data/photos.js` (auteur, licence, lien, affichés sur la photo) + `photos/terrains/<equip_numero>.webp` (1200x750) et `-mini.webp` (112x112, épingle). Sources : Panoramax, Wikimedia Commons. Regarder chaque photo avant de l'ajouter.
 - Fiche complétée par un club : demande dans `club_claims` (infos jointes dans `proposal`), publiée dans `club_details` à la validation ; `applyClubDetail` la pose par-dessus `data/clubs.js`. Changements de base : `tools/sql/`.
 - Modération : table `admins` (`owner` = administrateur, sinon modérateur), nommés dans Profil → Inscrits (`admin_members`, `set_moderator`). Messages avec l'auteur d'un terrain : `spot_messages`. Notifications : fonction Supabase `tools/supabase/alertes`, appelée par `notify_admin_new` (clés dans `app_secrets`, jamais dans le dépôt).
+- Page d'un gymnase : `openGymPage` (clubs rapprochés par nom de salle et commune). Basket fauteuil : `clubFauteuil`, reconnu au nom du club ; exceptions dans `FAUTEUIL_SAUF`. Section loisir : `club_details.loisir`.
+- Tableau de bord (administrateur) : `openDashboard`, fonction SQL `admin_dashboard`. Une nouvelle action comptée par `trackEvent` doit aussi être ajoutée à la liste de `track_event` (SQL).
 - Niveaux, filtres, classements : codes dans `LEVELS` (`index.html`), repris par `tools/niveaux.py` et `club_teams_ok` (SQL). Aucune donnée de la FFBB n'est chargée : ses conditions interdisent toute reprise sans accord écrit.
 
 ## Règles

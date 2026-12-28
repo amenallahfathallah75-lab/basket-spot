@@ -25,5 +25,9 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "Carte", "short_name": "Carte", "description": "Clubs et terrains autour de moi", "url": "./?carte=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Clubs près de moi", "short_name": "Près de moi", "description": "Les clubs les plus proches", "url": "./?pres=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
