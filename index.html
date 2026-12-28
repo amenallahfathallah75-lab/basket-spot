@@ -1516,10 +1516,11 @@
         <div class="settings-item" id="account-delete" style="cursor:pointer;color:var(--danger);"><div class="left"><i data-lucide="trash-2" width="17" height="17"></i> Supprimer mon compte</div></div>
       </div>
       <div class="settings-item"><div class="left"><i data-lucide="moon" width="17" height="17"></i> Apparence</div><div class="theme-seg" id="theme-seg"><button data-t="auto">Auto</button><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div></div>
+      <div class="settings-item"><div class="left"><i data-lucide="languages" width="17" height="17"></i> Langue</div><div class="theme-seg" id="lang-seg" data-no-tr><button data-l="fr" lang="fr">FR</button><button data-l="en" lang="en">EN</button></div></div>
       <div class="settings-item" id="open-push" style="cursor:pointer;display:none;"><div class="left"><i data-lucide="bell" width="17" height="17"></i> Notifications de match</div><span id="push-count" style="color:var(--text-mid);font-size:12.5px;font-weight:600;"></span></div>
       <div class="settings-item" id="open-alerts" role="button" tabindex="0" style="cursor:pointer;display:none;"><div class="left"><i data-lucide="bell" width="17" height="17"></i> Notifications</div><i data-lucide="chevron-right" width="17" height="17" style="color:var(--text-low)"></i></div>
       <div id="my-spot-msgs"></div>
-      <div id="admin-panel"></div>
+      <div id="admin-panel" data-no-tr></div>
       <div class="settings-item" id="open-legal" style="cursor:pointer;"><div class="left"><i data-lucide="shield" width="17" height="17"></i> Confidentialité & mentions légales</div><i data-lucide="chevron-right" width="17" height="17" style="color:var(--text-low)"></i></div>
       <div class="settings-item" id="open-cgu" style="cursor:pointer;"><div class="left"><i data-lucide="file-text" width="17" height="17"></i> Conditions d'utilisation</div><i data-lucide="chevron-right" width="17" height="17" style="color:var(--text-low)"></i></div>
       <a class="settings-item" id="open-support" style="text-decoration:none;"><div class="left"><i data-lucide="help-circle" width="17" height="17"></i> Aide & signalement</div><i data-lucide="chevron-right" width="17" height="17" style="color:var(--text-low)"></i></a>
@@ -1660,7 +1661,7 @@
         <span id="legal-title">Confidentialité & mentions légales</span>
         <button class="legend-close-btn" id="legal-close" aria-label="Fermer"><i data-lucide="x" width="18" height="18"></i></button>
       </div>
-      <div class="legal-text" id="legal-text" style="font-size:12.5px;line-height:1.5;color:var(--text-mid);"></div>
+      <div class="legal-text" id="legal-text" data-no-tr lang="fr" style="font-size:12.5px;line-height:1.5;color:var(--text-mid);"></div>
     </div>
   </div>
 
@@ -1753,6 +1754,19 @@
 
 </div>
 
+<script>
+/* Langue : choix dans Profil (bs_lang), sinon celle du téléphone. Les robots (Google…) gardent le français.
+   L'anglais est dans data/en.js, chargé seulement s'il sert. */
+const LANG = (()=>{ let v = ''; try{ v = localStorage.getItem('bs_lang') || ''; }catch(e){}
+  if(v === 'fr' || v === 'en') return v;
+  return /^fr\b/i.test(navigator.language || 'fr') || /bot|crawl|spider|lighthouse|preview/i.test(navigator.userAgent) ? 'fr' : 'en'; })();
+const LOCALE = LANG === 'en' ? 'en-GB' : 'fr-FR';
+document.querySelectorAll('#lang-seg button').forEach(b=>{
+  b.classList.toggle('on', b.dataset.l === LANG); b.setAttribute('aria-pressed', b.dataset.l === LANG);
+  b.addEventListener('click', ()=>{ if(b.dataset.l === LANG) return; try{ localStorage.setItem('bs_lang', b.dataset.l); }catch(e){} location.reload(); });
+});
+if(LANG === 'en') document.write('<script src="data/en.js"><\/script>');
+</script>
 <script>
 (function(){
 
@@ -3761,6 +3775,7 @@ if(SB_ON){
   try{
     if(!sessionStorage.getItem('bs_seen')){
       sessionStorage.setItem('bs_seen','1');
+      if(LANG === 'en') trackEvent('lang_en');
       const kind = new URLSearchParams(location.search).get('club') ? 'club' : (window.matchMedia && matchMedia('(display-mode: standalone)').matches ? 'install' : 'app');
       sb.rpc('track_view', { p_kind: kind }).then(()=>{}, ()=>{});
     }
@@ -3966,6 +3981,7 @@ function formatSessionDate(dateStr){
   const tomorrow = todayLocal(1);
   if(dateStr === today) return "Aujourd'hui";
   if(dateStr === tomorrow) return 'Demain';
+  if(LANG === 'en') return d.toLocaleDateString(LOCALE, { weekday:'long', day:'numeric', month:'short' });
   return `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
 }
 
@@ -4864,7 +4880,7 @@ function lvSourceHTML(club){
   const lv = club.lv; if(!lv) return '';
   if(lv.club) return '<div class="cs-note">Équipes indiquées par le club.</div>';
   const u = safeUrl(lv.src), wiki = /wikipedia\.org/.test(u);
-  const le = new Date(LV_DATA.maj + 'T12:00:00').toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
+  const le = new Date(LV_DATA.maj + 'T12:00:00').toLocaleDateString(LOCALE, { day:'numeric', month:'long', year:'numeric' });
   return `<div class="cs-note">Relevé le ${le} sur <a href="${esc(u)}" target="_blank" rel="noopener">${wiki ? 'Wikipédia' : 'le site du club'}</a>, saison ${lv.ok ? LV_DATA.saison : 'non précisée : à confirmer auprès du club'}. La liste peut être incomplète.</div>`;
 }
 function fillClubTeams(club){
@@ -5270,7 +5286,7 @@ function openEditForm(club){
     ${clubTeamsFieldHTML(club)}
     ${clubLogoFieldHTML(d.logo || club.logo, !!d.logo)}
     <label class="chk"><input type="checkbox" id="cd-recruiting" ${d.recruiting?'checked':''}> Le club recrute</label>
-    <label>Précision sur le recrutement</label><input class="form-input" id="cd-recruiting_note" maxlength="150" value="${v('recruiting_note')}" placeholder="ex : on cherche des passeuses pour l'équipe R2 F">
+    <label>Précision sur le recrutement</label><input class="form-input" id="cd-recruiting_note" maxlength="150" value="${v('recruiting_note')}" placeholder="ex : on cherche des meneuses pour l'équipe R2 F">
     <label class="chk"><input type="checkbox" id="cd-trial" ${d.trial?'checked':''}> Séance d'essai gratuite</label>
     <label class="chk"><input type="checkbox" id="cd-loisir" ${d.loisir?'checked':''}> Section loisir (jouer sans compétition)</label>
     <label>Créneau loisir <span style="font-weight:400">(facultatif)</span></label><input class="form-input" id="cd-loisir_note" maxlength="150" value="${v('loisir_note')}" placeholder="ex : mardi 20h30-22h30, mixte, tous niveaux">
@@ -5319,7 +5335,7 @@ function openEditForm(club){
 const EV_LABELS = [['club_open','Fiches club ouvertes'],['spot_open','Fiches terrain ouvertes'],['search','Recherches'],['near_me','« Près de moi »'],
   ['directions','Itinéraires'],['contact','Clics contact (email, tél.)'],['results','Clics résultats et classements'],['fav_add','Favoris ajoutés'],
   ['share','Partages'],['transport','Affichage des transports'],['login','Connexions'],['claim','Demandes de gestion de club'],['club_edit','Fiches club modifiées'],
-  ['checkin','Check-ins'],['session_create','Sessions créées'],['session_join','Inscriptions à une session'],['spot_add','Terrains proposés'],['install','Installations de l’appli'],['tourn_list','Ouvertures de « Tournois »'],['tourn_open','Tournois consultés'],['tourn_link','Clics vers le site d’un tournoi'],['tourn_add','Tournois publiés'],['youth_open','Ouvertures de « Jeunes »'],['youth_search','Recherches jeunes (âge)'],['club_suggest','Clubs choisis pendant la frappe'],['gym_open','Pages gymnase ouvertes'],['install_offer','Invitations à installer'],['install_help','Mode d’emploi d’installation'],['shortcut','Raccourcis de l’icône']];
+  ['checkin','Check-ins'],['session_create','Sessions créées'],['session_join','Inscriptions à une session'],['spot_add','Terrains proposés'],['install','Installations de l’appli'],['tourn_list','Ouvertures de « Tournois »'],['tourn_open','Tournois consultés'],['tourn_link','Clics vers le site d’un tournoi'],['tourn_add','Tournois publiés'],['youth_open','Ouvertures de « Jeunes »'],['youth_search','Recherches jeunes (âge)'],['club_suggest','Clubs choisis pendant la frappe'],['gym_open','Pages gymnase ouvertes'],['install_offer','Invitations à installer'],['install_help','Mode d’emploi d’installation'],['shortcut','Raccourcis de l’icône'],['lang_en','Visites en anglais']];
 function usageStatsHTML(views, weekAgo){
   const tot = {}, wk = {};
   views.forEach(v=>{ if(!/^ev:/.test(v.kind)) return; const k = v.kind.slice(3); tot[k] = (tot[k]||0) + v.views; if(v.day > weekAgo) wk[k] = (wk[k]||0) + v.views; });
@@ -5957,9 +5973,9 @@ function tournEnd(t){ return t.end_date || t.start_date; }
 function tournDates(t){
   const f = s => new Date(s + 'T12:00:00');
   const o = { weekday:'short', day:'numeric', month:'short' };
-  const a = f(t.start_date).toLocaleDateString('fr-FR', o);
+  const a = f(t.start_date).toLocaleDateString(LOCALE, o);
   if(!t.end_date || t.end_date === t.start_date) return a;
-  return a + ' → ' + f(t.end_date).toLocaleDateString('fr-FR', o);
+  return a + ' → ' + f(t.end_date).toLocaleDateString(LOCALE, o);
 }
 async function loadTournaments(force){
   if(!SB_ON || (TOURN_LOADED && !force)) return TOURNAMENTS;
@@ -6222,7 +6238,7 @@ LV_DATA.championnats.forEach(ch=>{
 });
 function standingHTML(e, title){
   const rows = e.rows.map(r=>`<tr class="${r[6] ? 'me' : ''}"><td class="n">${r[0]}</td><td>${r[7] && !r[6] ? `<a class="rk-club" href="?club=${encodeURIComponent(r[7])}" data-rk-club="${esc(r[7])}">${esc(r[1])}</a>` : esc(r[1])}</td><td class="n"><b>${r[2]}</b></td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]}</td></tr>`).join('');
-  const le = new Date(e.maj + 'T12:00:00').toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
+  const le = new Date(e.maj + 'T12:00:00').toLocaleDateString(LOCALE, { day:'numeric', month:'long', year:'numeric' });
   return `<div class="rk-sec">
     <h3>${esc(title)}</h3>
     <div class="rk-sub">Saison ${esc(LV_DATA.saison)} · résultats au ${le}</div>
@@ -6388,7 +6404,7 @@ function matchPlace(club, nm){
 }
 function teamRank(e, n){ const r = (e.rows || []).find(x=> x[1] === n); return r ? (r[0] === 1 ? '1er' : r[0] + 'e') + ' · ' + r[2] + ' pts' : ''; }
 function teamClub(club, nm, n){ return nm.own.has(n) ? club : findTeamClub(n, club); }
-function matchDay(m, opts){ const d = new Date(m[1] + 'T12:00:00'); const t = d.toLocaleDateString('fr-FR', opts || { weekday:'short', day:'numeric', month:'short' }).replace(/\./g, ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+function matchDay(m, opts){ const d = new Date(m[1] + 'T12:00:00'); const t = d.toLocaleDateString(LOCALE, opts || { weekday:'short', day:'numeric', month:'short' }).replace(/\./g, ''); return t.charAt(0).toUpperCase() + t.slice(1); }
 function matchHour(m){ return m[2] ? m[2].replace(':', 'h') : ''; }
 async function fillNextMatch(box, club, e){
   if(!box) return;
@@ -6567,7 +6583,7 @@ async function openDashboard(days){
   const top = steps[0][1] || 1;
   const funnel = steps.map((s, i)=> `<div class="db-st"><div><span>${s[0]}</span><b class="${!s[1] ? 'zero' : ''}">${s[1].toLocaleString('fr-FR')}</b></div><i style="width:${Math.max(s[1] ? 2 : 0, Math.round(s[1] / top * 100))}%"></i></div>`).join('');
   const news = [['Club choisi pendant la frappe', 'ev:club_suggest'], ['Pages gymnase ouvertes', 'ev:gym_open'], ['Invitations à installer', 'ev:install_offer'],
-    ['Raccourcis de l’icône', 'ev:shortcut'], ['Ouvertures depuis l’appli installée', 'install']];
+    ['Raccourcis de l’icône', 'ev:shortcut'], ['Visites en anglais', 'ev:lang_en'], ['Ouvertures depuis l’appli installée', 'install']];
   const topClubs = (data.top || []).map((t, i)=>{ const c = clubs.find(x=> rawClubId(x) === t[0]);
     return `<button class="db-club" data-cid="${esc(c ? c.id : '')}"><span class="n">${i + 1}</span>${c ? clubBadgeHTML(c, 28) : ''}<span class="nm">${esc(c ? c.name : t[0])}</span><b>${(+t[1]).toLocaleString('fr-FR')}</b></button>`; }).join('');
   showClubPanel(head + seg + `
@@ -6932,7 +6948,7 @@ function annonceCardHTML(a, own){
     <div class="rc-body">${esc(a.body)}</div>
     <div class="rc-tags">${a.niveau ? `<span class="rc-tag">${esc(a.niveau)}</span>` : ''}${a.genre ? `<span class="rc-tag">${RC_GENRE[a.genre] || ''}</span>` : ''}
       ${own ? `<span class="rc-tag${a.status !== 'approved' ? ' pend' : ''}">${a.status === 'pending' ? 'En attente de validation' : a.status === 'rejected' ? 'Refusée' : rcLeft(a.expires_at)}</span>` : `<span class="rc-tag">${rcLeft(a.expires_at)}</span>`}</div>
-    ${own ? (reps.length ? reps.map(r=>`<div class="rc-reply"><b>${esc(new Date(r.created_at).toLocaleDateString('fr-FR'))} · contact : ${esc(r.contact)}</b>${esc(r.message)}</div>`).join('') : `<div class="rc-sub" style="margin-top:6px;">Pas encore de réponse.</div>`) : ''}
+    ${own ? (reps.length ? reps.map(r=>`<div class="rc-reply"><b>${esc(new Date(r.created_at).toLocaleDateString(LOCALE))} · contact : ${esc(r.contact)}</b>${esc(r.message)}</div>`).join('') : `<div class="rc-sub" style="margin-top:6px;">Pas encore de réponse.</div>`) : ''}
     <div class="rc-acts">${own ? `<button data-rc-del="${a.id}" style="color:var(--danger)">Supprimer</button>`
       : `${a.club_id && clubs.some(c=> c.id === a.club_id) ? `<button data-rc-club="${esc(a.club_id)}">Voir le club</button>` : ''}<button class="pri" data-rc-reply="${a.id}">Répondre</button>`}
       ${IS_ADMIN && !own ? `<button data-rc-del="${a.id}" style="color:var(--danger)">Supprimer (admin)</button>` : ''}</div></div>`;
@@ -7009,7 +7025,7 @@ function openAnnonceForm(){
     body.querySelectorAll('[data-k]').forEach(b=> b.classList.toggle('on', b.dataset.k === kind));
     document.getElementById('af-club-w').style.display = kind === 'club' ? '' : 'none';
     document.getElementById('af-t-l').textContent = kind === 'club' ? 'Poste ou profil recherché' : 'Ton poste et ton niveau';
-    document.getElementById('af-title').placeholder = kind === 'club' ? 'Passeuse N3, central…' : 'Pointu, 8 ans de N3…';
+    document.getElementById('af-title').placeholder = kind === 'club' ? 'Meneuse N3, pivot…' : 'Ailier, 8 ans de N3…';
     document.getElementById('af-body').placeholder = kind === 'club' ? 'Jours d\'entraînement, ambiance, ce que vous attendez…' : 'Ton expérience, tes disponibilités, le secteur où tu peux jouer…';
   };
   paint();
@@ -7511,6 +7527,7 @@ function openLegal(kind){
       <p><b>Services tiers</b> — Fond de carte © OpenStreetMap / CARTO, transports en commun © OpenStreetMap (serveur Overpass), météo Open-Meteo, adresses IGN Géoplateforme, équipements sportifs Data ES (ministère des Sports, Licence Ouverte 2.0). Ces services reçoivent ton adresse IP lors de leur chargement. Les polices de caractères sont hébergées sur le site lui-même (aucune requête vers Google).</p>
       <p style="color:var(--text-low)">Dernière mise à jour : 28 décembre 2026.</p>`;
   }
+  if(LANG === 'en') t.insertAdjacentHTML('afterbegin', '<p lang="en"><b>This page is available in French only.</b></p>');
   document.getElementById('legal-backdrop').classList.add('show');
   refreshIcons();
 }
